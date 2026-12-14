@@ -10,6 +10,9 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    public const ADMIN_ROLE_ID = 1;
+    public const USER_ROLE_ID = 2;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
