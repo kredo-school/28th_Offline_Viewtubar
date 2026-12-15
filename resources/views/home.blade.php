@@ -44,23 +44,13 @@
         ],
     ][$language];
 
-    $categories = [
-        'gaming' => ['ja' => 'ゲーム', 'en' => 'Gaming'],
-        'variety' => ['ja' => 'バラエティ', 'en' => 'Variety'],
-        'music' => ['ja' => '音楽', 'en' => 'Music'],
-        'travel' => ['ja' => '旅・日常', 'en' => 'Travel & Lifestyle'],
-        'art' => ['ja' => 'アート', 'en' => 'Art'],
-        'tech' => ['ja' => 'テック', 'en' => 'Tech'],
-    ];
+   $selectedCategory = request()->query('category');
 
-    $creators = [
-        ['ja' => 'ピクセルクラブ', 'en' => 'Pixel Club', 'category' => 'gaming', 'image' => 'pixel-club.jpg'],
-        ['ja' => 'ソラノート', 'en' => 'Sora Note', 'category' => 'travel', 'image' => 'sora-note.jpg'],
-        ['ja' => '夜ふかしレコード', 'en' => 'Yofukashi Records', 'category' => 'music', 'image' => 'record.jpg'],
-        ['ja' => 'はるのアトリエ', 'en' => 'Haru’s Atelier', 'category' => 'art', 'image' => 'atelier.jpg'],
-        ['ja' => 'ラボの3人', 'en' => 'Lab Trio', 'category' => 'tech', 'image' => 'labo.jpg'],
-        ['ja' => 'そらいろスタジオ', 'en' => 'Sorairo Studio', 'category' => 'variety', 'image' => 'studio.jpg'],
-    ];
+    // Controllerから $categories が渡されていればそれを使い、なければ空コレクションにする
+    $categoryItems = $categories ?? collect();
+
+    // Controllerから $creators が渡されていればそれを使う（モデルでも配列でも扱えるようにする）
+    $creatorItems = $creators ?? collect();
 @endphp
 
 <!doctype html>
@@ -171,10 +161,22 @@
             </div>
         </section>
 
-        <div class="d-flex flex-wrap gap-2 my-4">
-            <span class="badge text-bg-primary p-2">{{ $copy['all'] }}</span>
-            @foreach ($categories as $category)
-                <span class="badge bg-white text-dark border p-2">{{ $category[$language] }}</span>
+<div class="d-flex flex-wrap gap-2 my-4">
+            <a href="{{ request()->fullUrlWithQuery(['category' => null]) }}"
+                class="badge text-decoration-none p-2 {{ empty($selectedCategory) ? 'text-bg-primary' : 'bg-white text-dark border' }}">
+                {{ $copy['all'] }}
+            </a>
+
+            @foreach ($categoryItems as $category)
+                @php
+                    $categoryKey = $category->slug ?? $category->id;
+                    $categoryLabel = $language === 'en' && !empty($category->name_en) ? $category->name_en : $category->name;
+                    $isSelected = (string) $selectedCategory === (string) $categoryKey;
+                @endphp
+                <a href="{{ request()->fullUrlWithQuery(['category' => $categoryKey]) }}"
+                    class="badge text-decoration-none p-2 {{ $isSelected ? 'text-bg-primary' : 'bg-white text-dark border' }}">
+                    {{ $categoryLabel }}
+                </a>
             @endforeach
         </div>
 
@@ -183,29 +185,36 @@
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
             @foreach ($creators as $creator)
                 @php
-                    $categoryLabel = $categories[$creator['category']][$language];
-                    $imagePath = 'images/' . $creator['image'];
+                    $categoryId = $creator->category_id ?? ($creator->category->id ?? null);
+                    $matchedCategory = $categories->firstWhere('id', $categoryId) ?? ($creator->category ?? null);
+                    $categoryLabel = $matchedCategory
+                        ? ($language === 'en' && !empty($matchedCategory->name_en) ? $matchedCategory->name_en : $matchedCategory->name)
+                        : ($copy['uncategorized'] ?? '未分類');
+                    $imageName = $creator->image ?? $creator->avatar ?? null;
+                    $imagePath = !empty($imageName) ? 'images/' . ltrim($imageName, '/') : null;
                 @endphp
                 <div class="col">
                     <article class="card h-100 overflow-hidden">
-                        @if (is_file(public_path($imagePath)))
-                            <img src="{{ asset($imagePath) }}" alt="" class="card-img-top object-fit-cover"
+                        @if ($imagePath && is_file(public_path($imagePath)))
+                            <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}" class="card-img-top object-fit-cover"
                                 style="height: 160px;">
                         @else
                             <div class="bg-primary-subtle d-grid align-items-center text-center text-primary"
                                 style="height: 160px;" aria-hidden="true">
-                                {{ $categoryLabel }}
+                                <span class="fw-bold">{{ $categoryLabel }}</span>
                             </div>
                         @endif
 
-                        <div class="card-body">
-                            <span class="badge text-bg-light">{{ $categoryLabel }}</span>
-                            <h3 class="h5 fw-bold mt-2">{{ $creator[$language] }}</h3>
-                            <a href="{{ route('users.show', $creator->id ?? 1) }}"
+                        <div class="card-body d-flex flex-column">
+                            <span class="badge text-bg-light align-self-start">{{ $categoryLabel }}</span>
+                            <h3 class="h5 fw-bold mt-2">{{ $creator->account_name }}</h3>
+                            @if (!empty($creator->bio))
+                                <p class="card-text small text-secondary">{{ $creator->bio }}</p>
+                            @endif
+                            <a href="{{ route('users.show', $creator->user_id ?? ($creator->id ?? 1)) }}"
                                 class="btn btn-outline-primary w-100 mt-auto">
-                                プロフィールを見る
+                                {{ $copy['view_profile'] }}
                             </a>
-                        
                         </div>
                     </article>
                 </div>
@@ -213,6 +222,6 @@
         </div>
     </main>
 </body>
-
+ 
 </html>
 {{-- @endsection --}}

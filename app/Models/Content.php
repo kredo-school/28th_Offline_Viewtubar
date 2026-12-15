@@ -5,16 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Content extends Model
+class Category extends Model
 {
     use HasFactory;
 
-    protected $table = 'contents';
+    // テーブル名が複数形(categories)ではなく単数形(category)のため必須
+    protected $table = 'category';
 
     protected $fillable = [
-        'user_id',
-        'type',
-        'body',
-        'prohibited_word',
+        'name',
+        'slug',
+        'sort_order',
     ];
 }
