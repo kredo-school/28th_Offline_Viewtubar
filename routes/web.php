@@ -10,11 +10,15 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\UserController;
- use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AdminController;
 
 
+<<<<<<< HEAD
+Route::get('/', [HomeController::class, 'index'])->name('home');
+=======
 
 Route::view('/', 'home')->name('home');
+>>>>>>> master
 
 // 必要に応じて残す（他画面やナビゲーションで使っている場合）
 Route::get('/home', [HomeController::class, 'index'])->name('home.index');

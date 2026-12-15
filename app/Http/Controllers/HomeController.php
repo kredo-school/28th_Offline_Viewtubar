@@ -2,27 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
+use App\Models\CreatorProfile;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
+    public function index(Request $request)
     {
-        $this->middleware('auth');
-    }
+        $categories = Category::orderBy('sort_order')->get();
+        $selectedCategory = $request->query('category');
 
-    /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
-     */
-    public function index()
-    {
-        return view('home');
+        $query = CreatorProfile::query();
+
+        if (!empty($selectedCategory)) {
+            $category = Category::where('slug', $selectedCategory)
+                ->orWhere('id', $selectedCategory)
+                ->first();
+
+            if ($category) {
+                $query->where('category_id', $category->id);
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        $creators = $query->latest()->get();
+
+        return view('home', compact('categories', 'creators', 'selectedCategory'));
     }
 }
