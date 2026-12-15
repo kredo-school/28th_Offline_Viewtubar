@@ -13,6 +13,7 @@ use App\Http\Controllers\UserController;
  use App\Http\Controllers\Admin\AdminController;
 
 
+
 Route::view('/', 'home')->name('home');
 
 // 必要に応じて残す（他画面やナビゲーションで使っている場合）
