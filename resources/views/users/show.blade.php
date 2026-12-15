@@ -26,47 +26,70 @@
                     'register' => 'アカウント登録',
                 ]);
 
-        $creator = $creator ?? (object) [
-            'id' => 1,
-            'account_name' => 'ピクセルクラブ',
-            'category_name' => 'ゲーム',
-            'catchphrase' => '好きが、つながる。次の企画が、生まれる。',
-            'hero_image' => null,
-            'overview' => 'ゲーム実況や企画動画を中心に活動するクリエイター／チームの概要欄です。個人ごとの紹介ではなく、チャンネル全体の活動方針や配信スタイル、コラボやお問い合わせの案内をまとめています。',
-            'news' => [
-                ['date' => '2026.12.10', 'text' => '新作コラボ企画動画を公開しました！'],
-                ['date' => '2026.12.03', 'text' => '12月の配信スケジュールを更新しました。'],
-                ['date' => '2026.11.25', 'text' => 'オリジナルグッズの予約受付を開始しました。'],
-            ],
-            'schedule_year' => 2026,
-            'schedule_month' => 12,
-            'schedule_events' => [
-                7  => '配信',
-                12 => '動画',
-                19 => 'コラボ',
-                25 => '特別企画',
-            ],
-            'videos' => [
-                [
-                    'title' => '【マイクラ】みんなで魔王を倒せ！【日常組】',
-                    'url' => 'https://www.youtube.com/watch?v=O6hT_KCkz60',
-                    'thumbnail' => 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg',
+        $theme =
+            $theme ??
+            (data_get($creator ?? null, 'design_theme') ??
+                (data_get($profile ?? null, 'design_theme') ??
+                    (data_get($user ?? null, 'creatorProfile.design_theme') ?? 'sky')));
+        if (!in_array($theme, ['sky', 'ocean', 'ice'], true)) {
+            $theme = 'sky';
+        }
+
+        $creator =
+            $creator ??
+            (object) [
+                'id' => $user->id ?? 1,
+                'account_name' =>
+                    data_get($profile ?? null, 'account_name') ?? (data_get($user ?? null, 'name') ?? 'ピクセルクラブ'),
+                'category_name' => 'ゲーム',
+                'design_theme' => $theme,
+                'catchphrase' => '好きが、つながる。次の企画が、生まれる。',
+                'hero_image' => !empty(data_get($profile ?? null, 'hero_image'))
+                    ? asset('storage/' . data_get($profile ?? null, 'hero_image'))
+                    : null,
+                'overview' =>
+                    data_get($profile ?? null, 'bio') ??
+                    'ゲーム実況や企画動画を中心に活動するクリエイター／チームの概要欄です。個人ごとの紹介ではなく、チャンネル全体の活動方針や配信スタイル、コラボやお問い合わせの案内をまとめています。',
+                'news' => [
+                    ['date' => '2026.12.10', 'text' => '新作コラボ企画動画を公開しました！'],
+                    ['date' => '2026.12.03', 'text' => '12月の配信スケジュールを更新しました。'],
+                    ['date' => '2026.11.25', 'text' => 'オリジナルグッズの予約受付を開始しました。'],
                 ],
-                [
-                    'title' => '【マインクラフト】リアクションとってはいけない日常劇場【日常組】',
-                    'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                    'thumbnail' => 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+                'schedule_year' => 2026,
+                'schedule_month' => 12,
+                'schedule_events' => [
+                    7 => '配信',
+                    12 => '動画',
+                    19 => 'コラボ',
+                    25 => '特別企画',
                 ],
-                [
-                    'title' => '【陶芸?】巨匠(?)による名作まとめ',
-                    'url' => 'https://www.youtube.com/watch?v=9bZkp7q19f0',
-                    'thumbnail' => 'https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg',
+                'videos' => [
+                    [
+                        'title' => '【マイクラ】みんなで魔王を倒せ！【日常組】',
+                        'url' =>
+                            data_get($profile ?? null, 'featured_video_url') ??
+                            'https://www.youtube.com/watch?v=O6hT_KCkz60',
+                        'thumbnail' => 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg',
+                    ],
+                    [
+                        'title' => '【マインクラフト】リアクションとってはいけない日常劇場【日常組】',
+                        'url' =>
+                            data_get($profile ?? null, 'featured_video_url_2') ??
+                            'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                        'thumbnail' => 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+                    ],
+                    [
+                        'title' => '【陶芸?】巨匠(?)による名作まとめ',
+                        'url' =>
+                            data_get($profile ?? null, 'featured_video_url_3') ??
+                            'https://www.youtube.com/watch?v=9bZkp7q19f0',
+                        'thumbnail' => 'https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg',
+                    ],
                 ],
-            ],
-            'youtube_url' => 'https://www.youtube.com/',
-            'x_url' => 'https://x.com/',
-            'instagram_url' => 'https://www.instagram.com/',
-        ];
+                'youtube_url' => data_get($profile ?? null, 'youtube_url') ?? 'https://www.youtube.com/',
+                'x_url' => data_get($profile ?? null, 'x_url') ?? 'https://x.com/',
+                'instagram_url' => data_get($profile ?? null, 'instagram_url') ?? 'https://www.instagram.com/',
+            ];
 
         $year = $creator->schedule_year ?? now()->year;
         $month = $creator->schedule_month ?? now()->month;
@@ -78,30 +101,125 @@
 
     <style>
         body {
-            background-color: #f8fafc;
-        }
-
-        .creator-detail-page {
+            --vt-page-bg: #f8fafc;
+            --vt-header-bg: #ffffff;
+            --vt-card-bg: #ffffff;
+            --vt-hero-bg: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #dbeafe, #bae6fd);
             --vt-blue: #0d6efd;
             --vt-blue-dark: #0052cc;
             --vt-blue-soft: #eef5ff;
             --vt-border: #dbeafe;
             --vt-ink: #0f172a;
             --vt-muted: #475569;
+            --vt-day-bg: #ffffff;
+            --vt-day-empty-bg: #f8fafc;
+            --vt-day-event-bg: #eff6ff;
+            background: var(--vt-page-bg);
+            color: var(--vt-ink);
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        /* 1. スカイブルー（sky） */
+        body[data-theme="sky"] {
+            --vt-page-bg: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 55%, #eff6ff 100%);
+            --vt-header-bg: rgba(255, 255, 255, 0.92);
+            --vt-card-bg: rgba(255, 255, 255, 0.94);
+            --vt-hero-bg: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #dbeafe, #bae6fd);
+            --vt-blue: #0284c7;
+            --vt-blue-dark: #0369a1;
+            --vt-blue-soft: #e0f2fe;
+            --vt-border: #bae6fd;
+            --vt-ink: #0f172a;
+            --vt-muted: #475569;
+            --vt-day-bg: #ffffff;
+            --vt-day-empty-bg: #f8fafc;
+            --vt-day-event-bg: #e0f2fe;
+        }
+
+        /* 2. ディープネオン（ocean） */
+        body[data-theme="ocean"] {
+            --vt-page-bg: linear-gradient(160deg, #020617 0%, #0f172a 55%, #172554 100%);
+            --vt-header-bg: rgba(15, 23, 42, 0.94);
+            --vt-card-bg: rgba(15, 23, 42, 0.94);
+            --vt-hero-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #020617, #1d4ed8);
+            --vt-blue: #38bdf8;
+            --vt-blue-dark: #7dd3fc;
+            --vt-blue-soft: rgba(56, 189, 248, 0.16);
+            --vt-border: #1e3a8a;
+            --vt-ink: #f8fafc;
+            --vt-muted: #94a3b8;
+            --vt-day-bg: #0f172a;
+            --vt-day-empty-bg: #020617;
+            --vt-day-event-bg: rgba(56, 189, 248, 0.2);
+        }
+
+        /* 3. アイスホワイト（ice） */
+        body[data-theme="ice"] {
+            --vt-page-bg: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #ffffff 100%);
+            --vt-header-bg: #ffffff;
+            --vt-card-bg: #ffffff;
+            --vt-hero-bg: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #eff6ff, #dbeafe);
+            --vt-blue: #1d4ed8;
+            --vt-blue-dark: #1e40af;
+            --vt-blue-soft: #eff6ff;
+            --vt-border: #bfdbfe;
+            --vt-ink: #0f172a;
+            --vt-muted: #64748b;
+            --vt-day-bg: #ffffff;
+            --vt-day-empty-bg: #f8fafc;
+            --vt-day-event-bg: #eff6ff;
+        }
+
+        .vt-top-header {
+            background-color: var(--vt-header-bg) !important;
+            border-bottom-color: var(--vt-border) !important;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        body[data-theme="ocean"] .vt-top-header a:not(.btn),
+        body[data-theme="ocean"] .vt-top-header .dropdown-menu {
             color: var(--vt-ink);
         }
 
+        body[data-theme="ocean"] .vt-top-header .dropdown-menu {
+            background-color: #0f172a;
+            border-color: var(--vt-border);
+        }
+
+        body[data-theme="ocean"] .vt-top-header .dropdown-item {
+            color: var(--vt-ink);
+        }
+
+        body[data-theme="ocean"] .vt-top-header .dropdown-item:hover,
+        body[data-theme="ocean"] .vt-top-header .dropdown-item.active {
+            background-color: var(--vt-blue-soft);
+            color: var(--vt-blue);
+        }
+
+        .creator-detail-page {
+            color: var(--vt-ink);
+        }
+
+        .creator-detail-page .text-secondary {
+            color: var(--vt-muted) !important;
+        }
+
         .vt-section-card {
-            background: #ffffff;
+            background: var(--vt-card-bg);
             border: 1.5px solid var(--vt-border);
             border-radius: 20px;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
         }
 
         /* 1. メイン画面（ヒーロー） */
         .vt-hero-box {
-            background: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
-            border: 2px solid #bfdbfe;
+            background: var(--vt-hero-bg);
+            border: 2px solid var(--vt-border);
             border-radius: 24px;
             overflow: hidden;
             box-shadow: 0 12px 28px rgba(13, 110, 253, 0.08);
@@ -110,7 +228,7 @@
         .vt-hero-media {
             min-height: 360px;
             max-height: 520px;
-            background: linear-gradient(135deg, #dbeafe, #bae6fd);
+            background: var(--vt-hero-media-bg);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -156,7 +274,7 @@
 
         .vt-news-list li {
             padding: 0.55rem 0;
-            border-bottom: 1px dashed #e2e8f0;
+            border-bottom: 1px dashed var(--vt-border);
             line-height: 1.6;
         }
 
@@ -187,15 +305,21 @@
             padding: 4px 0;
         }
 
-        .vt-calendar-dow.is-sun { color: #dc2626; }
-        .vt-calendar-dow.is-sat { color: #2563eb; }
+        .vt-calendar-dow.is-sun {
+            color: #dc2626;
+        }
+
+        .vt-calendar-dow.is-sat {
+            color: #2563eb;
+        }
 
         .vt-calendar-day {
             min-height: 52px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--vt-border);
             border-radius: 10px;
             padding: 4px;
-            background-color: #ffffff;
+            background-color: var(--vt-day-bg);
+            color: var(--vt-ink);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -204,14 +328,14 @@
         }
 
         .vt-calendar-day.is-empty {
-            background-color: #f8fafc;
+            background-color: var(--vt-day-empty-bg);
             border-style: dashed;
-            border-color: #e2e8f0;
+            border-color: var(--vt-border);
         }
 
         .vt-calendar-day.has-event {
-            background-color: #eff6ff;
-            border-color: #93c5fd;
+            background-color: var(--vt-day-event-bg);
+            border-color: var(--vt-blue);
             font-weight: 700;
         }
 
@@ -241,6 +365,7 @@
             font-weight: 800;
             letter-spacing: 0.08em;
             margin-bottom: 24px;
+            color: var(--vt-ink);
         }
 
         .video-heading span {
@@ -248,6 +373,7 @@
             font-size: 12px;
             font-weight: 600;
             margin-top: 4px;
+            color: var(--vt-muted);
         }
 
         .carousel-wrapper {
@@ -273,7 +399,7 @@
         .carousel-card {
             flex: 0 0 100%;
             scroll-snap-align: center;
-            color: #111;
+            color: var(--vt-ink);
             display: block;
             user-select: none;
         }
@@ -311,6 +437,7 @@
             font-weight: 700;
             line-height: 1.5;
             text-align: center;
+            color: var(--vt-ink);
         }
 
         .carousel-btn {
@@ -406,9 +533,9 @@
     </style>
 </head>
 
-<body>
+<body data-theme="{{ $theme }}">
     {{-- 一般ユーザー専用ヘッダー：言語のすぐ横に「アカウント登録」 --}}
-    <header class="bg-white border-bottom">
+    <header class="vt-top-header border-bottom">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
             <a href="{{ url('/') . ($language === 'en' ? '?lang=en' : '') }}" class="fs-4 fw-bold text-decoration-none">
                 <span aria-hidden="true">▶</span> ViewTubar
@@ -452,12 +579,6 @@
 
     <main class="py-4">
         <div class="container creator-detail-page">
-            {{-- <div class="mb-3">
-                <a href="{{ url('/') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i> 一覧に戻る
-                </a>
-            </div> --}}
-
             {{-- 1. メイン画面 --}}
             <section class="vt-hero-box mb-4" aria-label="メイン画面">
                 <div class="row g-0 align-items-center">
@@ -521,13 +642,15 @@
                         <div class="vt-section-card p-4 h-100">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h2 class="vt-section-title mb-0">
-                                    <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+                                    <span class="vt-section-badge"><i class="bi bi-calendar3"
+                                            aria-hidden="true"></i></span>
                                     SCHEDULE
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>
 
-                            <div class="vt-calendar-grid" role="table" aria-label="{{ $year }}年{{ $month }}月のスケジュール">
+                            <div class="vt-calendar-grid" role="table"
+                                aria-label="{{ $year }}年{{ $month }}月のスケジュール">
                                 <div class="vt-calendar-dow is-sun">日</div>
                                 <div class="vt-calendar-dow">月</div>
                                 <div class="vt-calendar-dow">火</div>
@@ -541,11 +664,14 @@
                                 @endfor
 
                                 @for ($day = 1; $day <= $daysInMonth; $day++)
-                                    @php $eventLabel = $events[$day] ?? null; @endphp
+                                    @php
+                                        $eventLabel = $events[$day] ?? null;
+                                    @endphp
                                     <div class="vt-calendar-day {{ $eventLabel ? 'has-event' : '' }}">
                                         <span>{{ $day }}</span>
                                         @if ($eventLabel)
-                                            <span class="vt-event-tag" title="{{ $eventLabel }}">{{ $eventLabel }}</span>
+                                            <span class="vt-event-tag"
+                                                title="{{ $eventLabel }}">{{ $eventLabel }}</span>
                                         @endif
                                     </div>
                                 @endfor
@@ -567,7 +693,7 @@
                             <div class="carousel-card">
                                 <div class="thumb-box">
                                     <img src="{{ $video['thumbnail'] ?? 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg' }}"
-                                         alt="{{ $video['title'] ?? '動画サムネイル' }}">
+                                        alt="{{ $video['title'] ?? '動画サムネイル' }}">
                                 </div>
                                 <p class="video-title">{{ $video['title'] ?? '動画タイトル' }}</p>
                             </div>
@@ -586,28 +712,22 @@
                 </h2>
                 <div class="row g-3">
                     <div class="col-sm-4">
-                        <a href="{{ $creator->youtube_url ?? 'https://www.youtube.com/' }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="vt-sns-btn vt-btn-youtube w-100">
+                        <a href="{{ $creator->youtube_url ?? 'https://www.youtube.com/' }}" target="_blank"
+                            rel="noopener noreferrer" class="vt-sns-btn vt-btn-youtube w-100">
                             <i class="bi bi-youtube fs-5" aria-hidden="true"></i>
                             <span>YouTube</span>
                         </a>
                     </div>
                     <div class="col-sm-4">
-                        <a href="{{ $creator->x_url ?? 'https://x.com/' }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="vt-sns-btn vt-btn-x w-100">
+                        <a href="{{ $creator->x_url ?? 'https://x.com/' }}" target="_blank"
+                            rel="noopener noreferrer" class="vt-sns-btn vt-btn-x w-100">
                             <i class="bi bi-twitter-x fs-5" aria-hidden="true"></i>
                             <span>X</span>
                         </a>
                     </div>
                     <div class="col-sm-4">
-                        <a href="{{ $creator->instagram_url ?? 'https://www.instagram.com/' }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="vt-sns-btn vt-btn-instagram w-100">
+                        <a href="{{ $creator->instagram_url ?? 'https://www.instagram.com/' }}" target="_blank"
+                            rel="noopener noreferrer" class="vt-sns-btn vt-btn-instagram w-100">
                             <i class="bi bi-instagram fs-5" aria-hidden="true"></i>
                             <span>Instagram</span>
                         </a>
@@ -634,11 +754,17 @@
             };
 
             prevBtn.addEventListener('click', () => {
-                track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+                track.scrollBy({
+                    left: -getStep(),
+                    behavior: 'smooth'
+                });
             });
 
             nextBtn.addEventListener('click', () => {
-                track.scrollBy({ left: getStep(), behavior: 'smooth' });
+                track.scrollBy({
+                    left: getStep(),
+                    behavior: 'smooth'
+                });
             });
         });
     </script>
