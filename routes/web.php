@@ -13,9 +13,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\AdminController;
 
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::view('/', 'home')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // 必要に応じて残す（他画面やナビゲーションで使っている場合）
 Route::get('/home', [HomeController::class, 'index'])->name('home.index');

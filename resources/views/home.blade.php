@@ -185,12 +185,24 @@
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
             @foreach ($creators as $creator)
                 @php
-                    $categoryId = $creator->category_id ?? ($creator->category->id ?? null);
-                    $matchedCategory = $categories->firstWhere('id', $categoryId) ?? ($creator->category ?? null);
+                    $categoryId = is_array($creator)
+                        ? ($creator['category_id'] ?? ($creator['category']['id'] ?? null))
+                        : ($creator->category_id ?? ($creator->category->id ?? null));
+
+                    $matchedCategory = collect($categories)->first(function ($cat) use ($categoryId) {
+                        $catId = is_array($cat) ? ($cat['id'] ?? null) : ($cat->id ?? null);
+                        return (string) $catId === (string) $categoryId;
+                    });
+
+                    $catName = is_array($matchedCategory) ? ($matchedCategory['name'] ?? null) : ($matchedCategory->name ?? null);
+                    $catNameEn = is_array($matchedCategory) ? ($matchedCategory['name_en'] ?? null) : ($matchedCategory->name_en ?? null);
                     $categoryLabel = $matchedCategory
-                        ? ($language === 'en' && !empty($matchedCategory->name_en) ? $matchedCategory->name_en : $matchedCategory->name)
+                        ? ($language === 'en' && !empty($catNameEn) ? $catNameEn : ($catName ?? '未分類'))
                         : ($copy['uncategorized'] ?? '未分類');
-                    $imageName = $creator->image ?? $creator->avatar ?? null;
+
+                    $imageName = is_array($creator)
+                        ? ($creator['image'] ?? ($creator['avatar'] ?? null))
+                        : ($creator->image ?? ($creator->avatar ?? null));
                     $imagePath = !empty($imageName) ? 'images/' . ltrim($imageName, '/') : null;
                 @endphp
                 <div class="col">
