@@ -1,24 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ViewTubar | Login</title>
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-          rel="stylesheet">
-
     <style>
-
         /* 背景 */
         body {
             min-height: 100vh;
@@ -153,164 +136,161 @@
             font-size: 11px;
         }
 
+        a {
+            text-decoration: none;
+        }
     </style>
-</head>
 
-<body>
+    <div class="container d-flex justify-content-center pt-3 pb-4">
 
-<div class="container min-vh-100 d-flex
-            justify-content-center align-items-center py-2">
+        <div class="login-card">
 
-    <div class="login-card">
+            <!-- ロゴ・タイトル -->
+            <div class="text-center">
 
-        <!-- ロゴ・タイトル -->
-        <div class="text-center">
+                <img src="{{ asset('images/viewtubar-logo.jpg.jpg') }}"
+                     class="logo"
+                     alt="ViewTubar">
 
-            <img src="{{ asset('images/viewtubar-logo.jpg') }}"
-                 class="logo"
-                 alt="ViewTubar">
+                <h2 class="login-title">
+                    ログイン
+                </h2>
 
-            <h2 class="login-title">
-                ログイン
-            </h2>
-
-            <p class="description mb-3">
-                ViewTubarにログインして、<br>
-                クリエイターやコンテンツを楽しもう
-            </p>
-
-        </div>
-
-        <!-- ログインフォーム -->
-        <form action="{{ url('/login') }}" method="POST">
-
-            @csrf
-
-            <!-- メールアドレス -->
-            <div class="mb-3">
-
-                <div class="input-group">
-
-                    <span class="input-group-text">
-                        <i class="bi bi-envelope"></i>
-                    </span>
-
-                    <input type="email"
-                           name="email"
-                           class="form-control"
-                           placeholder="メールアドレス"
-                           aria-label="メールアドレス"
-                           value="{{ old('email') }}"
-                           autocomplete="email"
-                           required autofocus>
-
-                </div>
-
-                @error('email')
-                    <small class="text-danger">
-                        {{ $message }}
-                    </small>
-                @enderror
+                <p class="description mb-3">
+                    ViewTubarにログインして、<br>
+                    クリエイターやコンテンツを楽しもう
+                </p>
 
             </div>
 
-            <!-- パスワード -->
-            <div class="mb-3">
+            <!-- ログインフォーム -->
+            <form action="{{ url('/login') }}" method="POST">
 
-                <div class="input-group">
+                @csrf
 
-                    <span class="input-group-text">
-                        <i class="bi bi-lock"></i>
-                    </span>
+                <!-- メールアドレス -->
+                <div class="mb-3">
 
-                    <input type="password"
-                           name="password"
-                           id="password"
-                           class="form-control"
-                           placeholder="パスワード"
-                           aria-label="パスワード"
-                           autocomplete="current-password"
-                           required>
+                    <div class="input-group">
 
-                    <button type="button"
-                            class="btn password-toggle"
-                            aria-label="パスワードの表示・非表示"
-                            onclick="togglePassword()">
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope"></i>
+                        </span>
 
-                        <i class="bi bi-eye-slash"
-                           id="eyeIcon"></i>
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               placeholder="メールアドレス"
+                               aria-label="メールアドレス"
+                               value="{{ old('email') }}"
+                               autocomplete="email"
+                               required autofocus>
 
-                    </button>
+                    </div>
+
+                    @error('email')
+                        <small class="text-danger">
+                            {{ $message }}
+                        </small>
+                    @enderror
 
                 </div>
 
-                @error('password')
-                    <small class="text-danger">
-                        {{ $message }}
-                    </small>
-                @enderror
+                <!-- パスワード -->
+                <div class="mb-3">
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-lock"></i>
+                        </span>
+
+                        <input type="password"
+                               name="password"
+                               id="password"
+                               class="form-control"
+                               placeholder="パスワード"
+                               aria-label="パスワード"
+                               autocomplete="current-password"
+                               required>
+
+                        <button type="button"
+                                class="btn password-toggle"
+                                aria-label="パスワードの表示・非表示"
+                                onclick="togglePassword()">
+
+                            <i class="bi bi-eye-slash"
+                               id="eyeIcon"></i>
+
+                        </button>
+
+                    </div>
+
+                    @error('password')
+                        <small class="text-danger">
+                            {{ $message }}
+                        </small>
+                    @enderror
+
+                </div>
+
+                <!-- ログインボタン -->
+                <button type="submit"
+                        class="btn login-btn w-100 mt-2">
+
+                    ログイン
+
+                </button>
+
+            </form>
+
+            <!-- 新規登録へのリンク -->
+            <div class="text-center mt-3">
+
+                <small>
+                    アカウントをお持ちでないですか？
+
+                    @if (Route::has('register'))
+
+                        <a href="{{ route('register') }}"
+                           class="reset-link">
+                            新規登録
+                        </a>
+
+                    @else
+
+                        <a href="{{ url('/register') }}"
+                           class="reset-link">
+                            新規登録
+                        </a>
+
+                    @endif
+                </small>
 
             </div>
-
-            <!-- ログインボタン -->
-            <button type="submit"
-                    class="btn login-btn w-100 mt-2">
-
-                ログイン
-
-            </button>
-
-        </form>
-
-        <!-- パスワードリセット -->
-        <div class="text-center mt-3">
-
-            <small>
-                パスワードをお忘れですか？
-
-                @if (Route::has('password.request'))
-
-                    <a href="{{ route('password.request') }}"
-                       class="reset-link">
-                        パスワードをリセット
-                    </a>
-
-                @else
-
-                    <span class="text-secondary">
-                        再設定機能は準備中
-                    </span>
-
-                @endif
-            </small>
 
         </div>
 
     </div>
 
-</div>
+    <!-- パスワードの表示・非表示 -->
+    <script>
+        function togglePassword() {
 
-<!-- パスワードの表示・非表示 -->
-<script>
-    function togglePassword() {
+            const password = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
 
-        const password = document.getElementById('password');
-        const eyeIcon = document.getElementById('eyeIcon');
+            if (password.type === 'password') {
 
-        if (password.type === 'password') {
+                password.type = 'text';
+                eyeIcon.className = 'bi bi-eye';
 
-            password.type = 'text';
-            eyeIcon.className = 'bi bi-eye';
+            } else {
 
-        } else {
+                password.type = 'password';
+                eyeIcon.className = 'bi bi-eye-slash';
 
-            password.type = 'password';
-            eyeIcon.className = 'bi bi-eye-slash';
-
+            }
         }
-    }
-</script>
-
-</body>
-</html>
+    </script>
 @endsection
