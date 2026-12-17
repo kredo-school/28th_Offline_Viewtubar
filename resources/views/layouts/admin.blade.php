@@ -198,21 +198,21 @@
             </nav>
         </div>
 
-        @if(Auth::check() && (int) Auth::user()->role_id === \App\Models\User::ADMIN_ROLE_ID)
+        {{-- @if(Auth::check() && (int) Auth::user()->role_id === \App\Models\User::ADMIN_ROLE_ID)
             <div class="mt-auto pt-4">
                 <a href="{{ route('admin.home') }}" class="nav-link-custom {{ request()->is('admin*') ? 'active' : '' }}">
                     <i class="fa-solid fa-code-fork"></i>
                     <span>管理画面</span>
                 </a>
             </div>
-        @endif
+        @endif --}}
     </aside>
 
-        <!-- 右側メインエリア -->
+        <!-- 右側メインエリア nav -->
         <div class="flex-grow-1 d-flex flex-column">
             <!-- 上部nav -->
             <header class="top-navbar d-flex align-items-center justify-content-between gap-4">
-                <!-- 検索フォーム群 -->
+                {{-- <!-- 検索フォーム群 -->
                 <form action="#" method="GET" class="d-flex align-items-center gap-2 flex-grow-1"
                     style="max-width: 780px;">
                     <div class="position-relative flex-grow-1">
@@ -231,14 +231,49 @@
                     </select>
 
                     <button type="submit" class="btn-top-search">検索</button>
-                </form>
+                </form> --}}
 
                 <!-- 右端：丸アイコン + user -->
-                <div class="d-flex align-items-center gap-2 ms-auto">
+                {{-- <div class="d-flex align-items-center gap-2 ms-auto">
                     <div class="user-avatar-circle">
                         <i class="bi bi-person-fill"></i>
                     </div>
                     <span class="fw-medium text-secondary">{{ Auth::user()->name ?? 'user' }}</span>
+                </div> --}}
+                <!-- 右端：丸アイコン + user（ドロップダウン） -->
+                <div class="dropdown ms-auto">
+                    <button
+                        type="button"
+                        class="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2 dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        <div class="user-avatar-circle">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <span class="fw-medium text-secondary">{{ Auth::user()->name ?? 'user' }}</span>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm mt-2">
+                        <li>
+                            {{-- ユーザー画面（トップやホームなど）へのリンクに書き換えてください --}}
+                            <a class="dropdown-item d-flex align-items-center gap-2" href="{{ url('/') }}">
+                                <i class="bi bi-arrow-left-right"></i>
+                                <span>ユーザー画面へ切り替え</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            {{-- ルート名はプロジェクトに合わせて変更してください（例: logout / admin.logout） --}}
+                            <form action="{{ route('logout') }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                    <span>ログアウト</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </header>
 

@@ -11,19 +11,14 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-
-Route::view('/', 'home')->name('home');
-
-// 必要に応じて残す（他画面やナビゲーションで使っている場合）
-Route::get('/', [HomeController::class, 'index'])->name('home.index');
+// トップページ（HomeController を使う場合）
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // 新規登録・ログイン
 Auth::routes();
 
-// クリエイター閲覧ページ（一般閲覧）
-Route::get('/creators/{id}', [CreatorPageController::class, 'show'])->name('creators.show');
-
-// ユーザー詳細ページ
+// 一般閲覧ページ
+Route::get('/creators/{creator}', [CreatorPageController::class, 'show'])->name('creators.show');
 Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
 
 // ログイン必須ルート
@@ -37,7 +32,6 @@ Route::middleware('auth')->group(function () {
 
     Route::controller(ProfileController::class)->group(function () {
         Route::get('/profile', 'index')->name('profile.index');
-        // フォロワー一覧・フォロー中一覧
         Route::get('/profile/followers', 'followers')->name('profile.followers');
         Route::get('/profile/following', 'following')->name('profile.following');
     });
@@ -47,9 +41,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/messages', 'store')->name('messages.store');
     });
 
-    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::controller(NotificationController::class)->group(function () {
+        Route::get('/notifications', 'index')->name('notifications.index');
+    });
 });
 
+// 管理画面ルート（※必要に応じて auth や管理者ミドルウェアを追加）
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::controller(AdminController::class)->group(function () {
         Route::get('/home', 'home')->name('home');
