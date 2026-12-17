@@ -222,15 +222,3 @@
     </div>
 </div>
 @endsection
-```[cite: 5]
-
----
-
-### 左サイドバー（`layouts/admin.blade.php`）との紐づけ例
-サイドバーのメッセージ用アイコン（`<i class="bi bi-chat-dots"></i>` など）を `admin/messages` に向ける場合は、該当リンクを以下のようにしておくと遷移できます。
-
-```blade
-<a href="{{ url('/admin/messages') }}" class="nav-link-custom {{ request()->is('admin/messages*') ? 'active' : '' }}">
-    <i class="bi bi-chat-dots"></i>
-    <span>メッセージ管理</span>
-</a>
