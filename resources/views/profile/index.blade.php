@@ -298,13 +298,17 @@
                         </li>
 
                         <li>
-                            <a href="{{ route('messages.index') }}"
+                            {{-- <a href="{{ route('messages.index') }}"
                                 class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
+                                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                                <span>チャット</span>
+                            </a> --}}
+                            <a href="#" class="vt-nav-link" data-bs-toggle="modal" data-bs-target="#chatModal">
                                 <i class="bi bi-chat-dots" aria-hidden="true"></i>
                                 <span>チャット</span>
                             </a>
                         </li>
-
+                        {{-- モーダル起動用のボタン --}}
                         <li>
                             <a href="{{ route('profile.edit') }}" class="vt-nav-link">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
@@ -377,6 +381,20 @@
                     </a>
                 </div>
             </main>
+        </div>
+    </div>
+    {{-- モーダル本体を追加 --}}
+    <div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="chatModalLabel">チャット</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- ここにチャット画面の内容を入れる -->
+                </div>
+            </div>
         </div>
     </div>
 @endsection
