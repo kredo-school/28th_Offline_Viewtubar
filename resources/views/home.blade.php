@@ -80,10 +80,7 @@
 <body class="bg-light">
     <header class="bg-white border-bottom">
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-            <a href="{{ url('/') . ($language === 'en' ? '?lang=en' : '') }}" class="fs-4 fw-bold text-decoration-none">
-                <span aria-hidden="true">▶</span> ViewTubar
-            </a>
-
+          <x-logo />
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="dropdown">
                     <button type="button" id="languageDropdownButton"
