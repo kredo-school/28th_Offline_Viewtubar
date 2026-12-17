@@ -278,17 +278,13 @@
 
                     <ul class="vt-nav-list">
                         <li>
-                            <a href="{{ url('/') }}" class="vt-nav-link">
-                                <i class="bi bi-house-door" aria-hidden="true"></i>
+                            <a href="{{ route('profile.index') }}"
+                                class="vt-nav-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
+                                 <i class="bi bi-house-door" aria-hidden="true"></i>
                                 <span>ホーム</span>
                             </a>
                         </li>
-                        {{-- <li>
-                            <a href="{{ url('/search') }}" class="vt-nav-link">
-                                <i class="bi bi-search" aria-hidden="true"></i>
-                                <span>検索</span>
-                            </a>
-                        </li> --}}
+                    
                         <li>
                             <a href="{{ route('notifications.index') }}"
                                 class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}">
