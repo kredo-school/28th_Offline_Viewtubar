@@ -140,13 +140,9 @@
             <!-- ロゴ・タイトル -->
             <div class="text-center">
 
-                <img src="{{ asset('images/viewtubar-logo.jpg.jpg') }}"
-                     class="logo"
-                     alt="ViewTubar">
-
-            <div class="mb-3">
-                <x-logo />
-            </div>
+                <div class="mb-3">
+                    <x-logo />
+                </div>
 
                 <h2 class="login-title">
                     ログイン
