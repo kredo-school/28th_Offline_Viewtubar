@@ -180,13 +180,13 @@
         <h2 class="h4 fw-bold mb-3">{{ $copy['directory'] }}</h2>
 
         <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
-            @foreach ($creators as $creator)
+            @foreach ($creatorItems as $creator)
                 @php
                     $categoryId = is_array($creator)
                         ? ($creator['category_id'] ?? ($creator['category']['id'] ?? null))
                         : ($creator->category_id ?? ($creator->category->id ?? null));
 
-                    $matchedCategory = collect($categories)->first(function ($cat) use ($categoryId) {
+                    $matchedCategory = collect($categoryItems)->first(function ($cat) use ($categoryId) {
                         $catId = is_array($cat) ? ($cat['id'] ?? null) : ($cat->id ?? null);
                         return (string) $catId === (string) $categoryId;
                     });
