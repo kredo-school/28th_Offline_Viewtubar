@@ -273,8 +273,7 @@
             <aside class="vt-left-nav" aria-label="サイドメニュー">
                 <div>
                     <div class="vt-brand-box">
-                        <span class="badge bg-primary rounded-2">▶</span>
-                        <span>ViewTubar</span>
+                        <x-logo :dark="true" size="sm" />
                     </div>
 
                     <ul class="vt-nav-list">

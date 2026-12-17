@@ -50,15 +50,7 @@
             box-shadow: 0 10px 30px rgba(30, 90, 160, 0.15);
         }
 
-        /* ロゴ */
-        .logo {
-            width: 210px;
-            max-width: 100%;
-            max-height: 75px;
-            object-fit: contain;
-            margin-bottom: 12px;
-        }
-
+    
         /* タイトル */
         .login-title {
             color: #102341;
@@ -151,6 +143,10 @@
                 <img src="{{ asset('images/viewtubar-logo.jpg.jpg') }}"
                      class="logo"
                      alt="ViewTubar">
+
+            <div class="mb-3">
+                <x-logo />
+            </div>
 
                 <h2 class="login-title">
                     ログイン

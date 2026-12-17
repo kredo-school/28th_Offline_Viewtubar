@@ -170,10 +170,9 @@
        <!-- 左サイドバー（nav） -->
     <aside class="sidebar d-flex flex-column justify-content-between">
         <div>
-            <a href="{{ url('/admin/home') }}" class="brand-logo">
-                <span class="brand-icon"><i class="bi bi-play-fill"></i></span>
-                <span>ViewTubar</span>
-            </a>
+            <div class="px-2 pb-4">
+                <x-logo />
+            </div>
 
             <nav class="nav flex-column">
                 <a href="{{ url('/admin/home') }}" class="nav-link-custom {{ request()->is('admin/home') ? 'active' : '' }}">
