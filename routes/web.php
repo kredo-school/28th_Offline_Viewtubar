@@ -16,7 +16,7 @@ use App\Http\Controllers\Admin\AdminController;
 Route::view('/', 'home')->name('home');
 
 // 必要に応じて残す（他画面やナビゲーションで使っている場合）
-Route::get('/home', [HomeController::class, 'index'])->name('home.index');
+Route::get('/', [HomeController::class, 'index'])->name('home.index');
 
 // 新規登録・ログイン
 Route::get('/register', [RegisterController::class, 'create'])->name('register');

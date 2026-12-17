@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,6 +23,13 @@ class LoginController extends Controller
         if (Auth::attempt($credentials)) {
 
             $request->session()->regenerate();
+
+            /** @var User|null $user */
+            $user = $request->user();
+
+            if ($user && $user->isAdmin()) {
+                return redirect()->route('admin.home');
+            }
 
             // return redirect()->intended('/');
             return redirect()->intended(route('profile.index'));
