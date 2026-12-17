@@ -109,7 +109,10 @@
                 </div>
 
                 @if (\Illuminate\Support\Facades\Route::has('login'))
-                    <a href="{{ route('login') }}" class="btn btn-outline-primary">{{ $copy['login'] }}</a>
+                    <a href="{{ auth()->check() ? route('profile.index') : route('login') }}"
+                        class="btn btn-outline-primary">
+                        {{ auth()->check() ? ($language === 'en' ? 'My Profile' : 'マイページ') : $copy['login'] }}
+                    </a>
                 @else
                     <button type="button" class="btn btn-outline-primary" disabled>{{ $copy['login'] }}</button>
                 @endif
