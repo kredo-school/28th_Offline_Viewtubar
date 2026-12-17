@@ -2,6 +2,43 @@
 
 @section('content')
     <style>
+        /* 背景 */
+        body {
+            min-height: 100vh;
+            background: linear-gradient(
+                135deg, #d6e7fc, #edf4ff, #c6dffa
+            );
+            font-family: Arial, sans-serif;
+            position: relative;
+            isolation: isolate;
+        }
+
+        /* 背景の波 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: -300px;
+            left: -200px;
+            width: 900px;
+            height: 500px;
+            background: rgba(130, 185, 245, 0.2);
+            border-radius: 50%;
+            transform: rotate(-25deg);
+            z-index: -1;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            bottom: -300px;
+            right: -200px;
+            width: 1000px;
+            height: 500px;
+            background: rgba(130, 185, 245, 0.3);
+            border-radius: 50%;
+            transform: rotate(-25deg);
+            z-index: -1;
+        }
         /* カード全体 */
         .register-card {
             width: 100%;
@@ -157,12 +194,12 @@
         }
     </style>
 
-    <div class="container min-vh-100 d-flex justify-content-center align-items-center py-3">
+    <div class="container d-flex justify-content-center pt-3 pb-4">
         <div class="register-card">
 
             <!-- ロゴ・タイトル -->
             <div class="text-center">
-                <img src="{{ asset('images/viewtubar-logo.jpg') }}" class="logo" alt="ViewTubar">
+                <img src="{{ asset('images/viewtubar-logo.jpg.jpg') }}" class="logo" alt="ViewTubar">
                 <h2 class="register-title">アカウントを登録</h2>
                 <p class="description mb-4">ViewTubarでクリエイターやコンテンツを楽しもう</p>
             </div>

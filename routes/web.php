@@ -7,17 +7,16 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\CreatorPageController;
 use App\Http\Controllers\CreatorProfileController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\MessageController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\Admin\AdminController;
 
 
-
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::view('/', 'home')->name('home');
 
 // 必要に応じて残す（他画面やナビゲーションで使っている場合）
-Route::get('/home', [HomeController::class, 'index'])->name('home.index');
+Route::get('/', [HomeController::class, 'index'])->name('home.index');
 
 // 新規登録・ログイン
 Route::get('/register', [RegisterController::class, 'create'])->name('register');
@@ -46,8 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/followers', [ProfileController::class, 'followers'])->name('profile.followers');
     Route::get('/profile/following', [ProfileController::class, 'following'])->name('profile.following');
 
-    Route::get('/messages', [MessageController::class, 'index'])->name('messages.index');
-    Route::post('/messages', [MessageController::class, 'store'])->name('messages.store');
+    Route::get('/messages', [ChatController::class, 'index'])->name('messages.index');
+    Route::post('/messages', [ChatController::class, 'store'])->name('messages.store');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
 });

@@ -2,104 +2,15 @@
 
 @section('content')
     @php
-        $threads = $threads ?? [
-            [
-                'id' => 1,
-                'type' => 'group',
-                'name' => 'ViewTubarクリエイターズ',
-                'subtitle' => 'メンバー 5人',
-                'last_message' => 'みんなで頑張ろう！',
-                'time' => '14:32',
-                'unread' => 3,
-                'avatar' => 'https://placehold.co/96x96/bae6fd/0369a1?text=VT',
-                'date_label' => '12月3日 (水)',
-                'messages' => [
-                    [
-                        'sender' => 'Marco Galvez',
-                        'mine' => false,
-                        'text' => 'みんなで頑張ろう！',
-                        'time' => '14:20',
-                        'avatar' => 'https://placehold.co/72x72/dbeafe/1e3a8a?text=M',
-                    ],
-                    [
-                        'sender' => 'James Reed',
-                        'mine' => false,
-                        'text' => '次の企画どうする？',
-                        'time' => '14:25',
-                        'avatar' => 'https://placehold.co/72x72/e0f2fe/0369a1?text=J',
-                    ],
-                    [
-                        'sender' => '自分',
-                        'mine' => true,
-                        'text' => "いいですね！\n一緒に考えましょう！✨",
-                        'time' => '14:32',
-                        'avatar' => null,
-                    ],
-                ],
-            ],
-            [
-                'id' => 2,
-                'type' => 'direct',
-                'name' => 'ゲーム好きの会',
-                'subtitle' => 'オンライン中',
-                'last_message' => '次の配信いつにしますか？',
-                'time' => '12:15',
-                'unread' => 1,
-                'avatar' => 'https://placehold.co/96x96/dbeafe/1d4ed8?text=GM',
-                'date_label' => '今日',
-                'messages' => [
-                    [
-                        'sender' => 'ゲーム好きの会',
-                        'mine' => false,
-                        'text' => '次の配信いつにしますか？',
-                        'time' => '12:15',
-                        'avatar' => 'https://placehold.co/72x72/dbeafe/1d4ed8?text=GM',
-                    ],
-                ],
-            ],
-            [
-                'id' => 3,
-                'type' => 'group',
-                'name' => 'マーケティングチーム',
-                'subtitle' => 'メンバー 4人',
-                'last_message' => '了解しました！',
-                'time' => '昨日',
-                'unread' => 0,
-                'avatar' => 'https://placehold.co/96x96/e0f2fe/0284c7?text=MK',
-                'date_label' => '昨日',
-                'messages' => [
-                    [
-                        'sender' => 'マーケティングチーム',
-                        'mine' => false,
-                        'text' => '了解しました！',
-                        'time' => '昨日',
-                        'avatar' => 'https://placehold.co/72x72/e0f2fe/0284c7?text=MK',
-                    ],
-                ],
-            ],
-            [
-                'id' => 4,
-                'type' => 'admin',
-                'name' => 'Admin チャット',
-                'subtitle' => '運営サポート',
-                'last_message' => 'システムの更新が完了しました',
-                'time' => '金曜日',
-                'unread' => 0,
-                'avatar' => 'https://placehold.co/96x96/fef3c7/b45309?text=AD',
-                'date_label' => '金曜日',
-                'messages' => [
-                    [
-                        'sender' => 'Admin チャット',
-                        'mine' => false,
-                        'text' => 'システムの更新が完了しました',
-                        'time' => '金曜日',
-                        'avatar' => 'https://placehold.co/72x72/fef3c7/b45309?text=AD',
-                    ],
-                ],
-            ],
-        ];
-
-        $activeThread = $activeThread ?? $threads[0];
+        $threads = $threads ?? [];
+        $activeThread = $activeThread ?? ($threads[0] ?? [
+            'id' => 0,
+            'name' => 'チャットが選択されていません',
+            'subtitle' => '',
+            'avatar' => 'https://placehold.co/96x96/e2e8f0/475569?text=VT',
+            'date_label' => '今日',
+            'messages' => [],
+        ]);
     @endphp
 
     <style>
@@ -177,6 +88,7 @@
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
+            text-decoration: none;
         }
 
         .vt-filter-btn.active {
@@ -415,7 +327,6 @@
         }
     </style>
 
-
     <div class="vt-chat-page">
         <div class="vt-chat-shell">
             <div class="mb-2">
@@ -435,45 +346,51 @@
                 {{-- 左カラム：フィルター・作成ボタン・チャット一覧 --}}
                 <aside class="vt-chat-sidebar" aria-label="チャット一覧">
                     <div class="vt-filter-tabs">
-                        <a href="{{ route('messages.index', ['tab' => 'all']) }}"
+                        <a href="#"
                             class="vt-filter-btn {{ ($tab ?? 'all') === 'all' ? 'active' : '' }}" data-filter="all">
                             すべて
                         </a>
 
-                        <a href="{{ route('messages.index', ['tab' => 'group']) }}"
+                        <a href="#"
                             class="vt-filter-btn {{ ($tab ?? 'all') === 'group' ? 'active' : '' }}" data-filter="group">
                             グループ
                         </a>
 
-                        <a href="{{ route('messages.index', ['tab' => 'direct']) }}"
+                        <a href="#"
                             class="vt-filter-btn {{ ($tab ?? 'all') === 'direct' ? 'active' : '' }}" data-filter="direct">
                             個人
                         </a>
 
-                        <a href="{{ route('messages.index', ['tab' => 'admin']) }}"
+                        <a href="#"
                             class="vt-filter-btn {{ ($tab ?? 'all') === 'admin' ? 'active' : '' }}" data-filter="admin">
                             Admin
                         </a>
                     </div>
 
                     <div class="vt-thread-list">
-                        @foreach ($threads as $thread)
-                            <a href="{{ url('/messages?thread=' . $thread['id']) }}"
-                                class="vt-thread-item {{ ($activeThread['id'] ?? 1) === $thread['id'] ? 'is-active' : '' }}"
-                                data-type="{{ $thread['type'] }}">
-                                <img src="{{ $thread['avatar'] }}" alt="{{ $thread['name'] }}" class="vt-thread-avatar">
+                        @forelse ($threads as $thread)
+                            <a href="#"
+                                class="vt-thread-item {{ ($activeThread['id'] ?? null) === ($thread['id'] ?? null) ? 'is-active' : '' }}"
+                                data-type="{{ $thread['type'] ?? '' }}"
+                                data-thread-id="{{ $thread['id'] ?? '' }}">
+                                <img src="{{ $thread['avatar'] ?? 'https://placehold.co/96x96/e2e8f0/475569?text=VT' }}"
+                                    alt="{{ $thread['name'] ?? '' }}" class="vt-thread-avatar">
                                 <div class="vt-thread-meta">
-                                    <div class="vt-thread-name">{{ $thread['name'] }}</div>
-                                    <div class="vt-thread-preview">{{ $thread['last_message'] }}</div>
+                                    <div class="vt-thread-name">{{ $thread['name'] ?? '' }}</div>
+                                    <div class="vt-thread-preview">{{ $thread['last_message'] ?? '' }}</div>
                                 </div>
                                 <div class="vt-thread-right">
-                                    <span class="vt-thread-time">{{ $thread['time'] }}</span>
+                                    <span class="vt-thread-time">{{ $thread['time'] ?? '' }}</span>
                                     @if (($thread['unread'] ?? 0) > 0)
                                         <span class="vt-unread-badge">{{ $thread['unread'] }}</span>
                                     @endif
                                 </div>
                             </a>
-                        @endforeach
+                        @empty
+                            <div class="p-4 text-center text-secondary small">
+                                チャットはまだありません。
+                            </div>
+                        @endforelse
                     </div>
                 </aside>
 
@@ -481,11 +398,11 @@
                 <section class="vt-chat-main" aria-label="トーク画面">
                     <div class="vt-chat-header">
                         <div class="d-flex align-items-center gap-3">
-                            <img src="{{ $activeThread['avatar'] }}" alt="{{ $activeThread['name'] }}"
-                                class="vt-thread-avatar">
+                            <img src="{{ $activeThread['avatar'] ?? 'https://placehold.co/96x96/e2e8f0/475569?text=VT' }}"
+                                alt="{{ $activeThread['name'] ?? '' }}" class="vt-thread-avatar">
                             <div>
-                                <div class="fw-bold">{{ $activeThread['name'] }}</div>
-                                <div class="text-secondary small">{{ $activeThread['subtitle'] }}</div>
+                                <div class="fw-bold">{{ $activeThread['name'] ?? '' }}</div>
+                                <div class="text-secondary small">{{ $activeThread['subtitle'] ?? '' }}</div>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-2 text-secondary">
@@ -495,32 +412,38 @@
                     </div>
 
                     <div class="vt-chat-body" id="chatBody">
-                        <div class="vt-date-divider">{{ $activeThread['date_label'] ?? '今日' }}</div>
+                        @if (!empty($activeThread['messages']))
+                            <div class="vt-date-divider">{{ $activeThread['date_label'] ?? '今日' }}</div>
 
-                        @foreach ($activeThread['messages'] as $msg)
-                            <div class="vt-msg-row {{ !empty($msg['mine']) ? 'is-mine' : '' }}">
-                                @if (empty($msg['mine']))
-                                    <img src="{{ $msg['avatar'] ?? $activeThread['avatar'] }}" alt="{{ $msg['sender'] }}"
-                                        class="vt-msg-avatar">
-                                    <div>
-                                        <div class="vt-msg-sender">{{ $msg['sender'] }}</div>
-                                        <div class="d-flex align-items-end gap-2">
-                                            <div class="vt-bubble">{{ $msg['text'] }}</div>
-                                            <span class="vt-msg-time">{{ $msg['time'] }}</span>
+                            @foreach ($activeThread['messages'] as $msg)
+                                <div class="vt-msg-row {{ !empty($msg['mine']) ? 'is-mine' : '' }}">
+                                    @if (empty($msg['mine']))
+                                        <img src="{{ $msg['avatar'] ?? ($activeThread['avatar'] ?? '') }}"
+                                            alt="{{ $msg['sender'] ?? '' }}" class="vt-msg-avatar">
+                                        <div>
+                                            <div class="vt-msg-sender">{{ $msg['sender'] ?? '' }}</div>
+                                            <div class="d-flex align-items-end gap-2">
+                                                <div class="vt-bubble">{{ $msg['text'] ?? '' }}</div>
+                                                <span class="vt-msg-time">{{ $msg['time'] ?? '' }}</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                @else
-                                    <span class="vt-msg-time">{{ $msg['time'] }} ✓✓</span>
-                                    <div class="vt-bubble">{{ $msg['text'] }}</div>
-                                @endif
+                                    @else
+                                        <span class="vt-msg-time">{{ $msg['time'] ?? '' }} ✓✓</span>
+                                        <div class="vt-bubble">{{ $msg['text'] ?? '' }}</div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="text-center text-secondary small my-auto">
+                                メッセージはありません。
                             </div>
-                        @endforeach
+                        @endif
                     </div>
 
                     <div class="vt-chat-footer">
                         <form method="POST" action="{{ url('/messages') }}" id="messageForm">
                             @csrf
-                            <input type="hidden" name="thread_id" value="{{ $activeThread['id'] }}">
+                            <input type="hidden" name="thread_id" value="{{ $activeThread['id'] ?? '' }}">
                             <div class="vt-input-pill">
                                 <i class="bi bi-paperclip text-secondary" aria-hidden="true"></i>
                                 <input type="text" name="body" id="messageInput" placeholder="メッセージを入力..."
@@ -543,7 +466,8 @@
             const threadItems = document.querySelectorAll('.vt-thread-item');
 
             filterBtns.forEach((btn) => {
-                btn.addEventListener('click', () => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
                     filterBtns.forEach((b) => b.classList.remove('active'));
                     btn.classList.add('active');
 
@@ -555,11 +479,18 @@
                 });
             });
 
+            threadItems.forEach((item) => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    threadItems.forEach((t) => t.classList.remove('is-active'));
+                    item.classList.add('is-active');
+                });
+            });
+
             const form = document.getElementById('messageForm');
             const input = document.getElementById('messageInput');
             const body = document.getElementById('chatBody');
 
-            // ルート未接続でも画面上で即プレビュー確認できるようにする補助
             if (form && input && body) {
                 form.addEventListener('submit', (e) => {
                     const text = input.value.trim();
@@ -572,7 +503,7 @@
                         const row = document.createElement('div');
                         row.className = 'vt-msg-row is-mine';
                         row.innerHTML =
-                        `<span class="vt-msg-time">今 ✓✓</span><div class="vt-bubble"></div>`;
+                            `<span class="vt-msg-time">今 ✓✓</span><div class="vt-bubble"></div>`;
                         row.querySelector('.vt-bubble').textContent = text;
                         body.appendChild(row);
                         body.scrollTop = body.scrollHeight;
