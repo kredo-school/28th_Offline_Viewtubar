@@ -537,11 +537,11 @@
                     </div>
 
                     <ul class="vt-nav-list">
-                        
+
                         <li>
                             <a href="{{ route('profile.index') }}"
                                 class="vt-nav-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
-                                 <i class="bi bi-house-door" aria-hidden="true"></i>
+                                <i class="bi bi-house-door" aria-hidden="true"></i>
                                 <span>ホーム</span>
                             </a>
                         </li>
@@ -581,43 +581,56 @@
 
             {{-- 右メインパネル：上部プロフィールバナー＋チャット画面 --}}
             <main class="vt-main-panel" aria-label="チャット">
-              
+
                 <div class="mb-1">
                     <h2 class="h5 fw-bold mb-0">チャット</h2>
                 </div>
+
+                @if (session('error'))
+                    <div class="alert alert-warning py-2 px-3 small mb-0">{{ session('error') }}</div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger py-2 px-3 small mb-0">{{ $errors->first() }}</div>
+                @endif
 
                 <div class="vt-chat-board">
                     {{-- 左カラム：フィルター・チャット一覧 --}}
                     <aside class="vt-chat-sidebar" aria-label="チャット一覧">
                         <div class="vt-filter-tabs">
-                            <a href="#" class="vt-filter-btn {{ ($tab ?? 'all') === 'all' ? 'active' : '' }}"
-                                data-filter="all">
+                            <a href="{{ route('messages.index', ['tab' => 'all']) }}"
+                                class="vt-filter-btn {{ ($tab ?? 'all') === 'all' ? 'active' : '' }}">
                                 すべて
                             </a>
 
-                            <a href="#" class="vt-filter-btn {{ ($tab ?? 'all') === 'group' ? 'active' : '' }}"
-                                data-filter="group">
+                            <a href="{{ route('messages.index', ['tab' => 'group']) }}"
+                                class="vt-filter-btn {{ ($tab ?? 'all') === 'group' ? 'active' : '' }}">
                                 グループ
                             </a>
 
-                            <a href="#" class="vt-filter-btn {{ ($tab ?? 'all') === 'direct' ? 'active' : '' }}"
-                                data-filter="direct">
+                            <a href="{{ route('messages.index', ['tab' => 'individual']) }}"
+                                class="vt-filter-btn {{ ($tab ?? 'all') === 'individual' ? 'active' : '' }}">
                                 個人
                             </a>
 
-                            <a href="#" class="vt-filter-btn {{ ($tab ?? 'all') === 'admin' ? 'active' : '' }}"
-                                data-filter="admin">
+                            <a href="{{ route('messages.index', ['tab' => 'admin']) }}"
+                                class="vt-filter-btn {{ ($tab ?? 'all') === 'admin' ? 'active' : '' }}">
                                 Admin
                             </a>
                         </div>
 
                         <div class="vt-thread-list">
                             @forelse ($threads as $thread)
-                                <a href="#"
+                                <a href="{{ route('messages.index', ['tab' => $tab ?? 'all', 'user_id' => $thread['id'] ?? '']) }}"
                                     class="vt-thread-item {{ ($activeThread['id'] ?? null) === ($thread['id'] ?? null) ? 'is-active' : '' }}"
                                     data-type="{{ $thread['type'] ?? '' }}" data-thread-id="{{ $thread['id'] ?? '' }}">
                                     <img src="{{ $thread['avatar'] ?? 'https://placehold.co/96x96/e2e8f0/475569?text=VT' }}"
                                         alt="{{ $thread['name'] ?? '' }}" class="vt-thread-avatar">
+                                    {{-- <a href="#"
+                                    class="vt-thread-item {{ ($activeThread['id'] ?? null) === ($thread['id'] ?? null) ? 'is-active' : '' }}"
+                                    data-type="{{ $thread['type'] ?? '' }}" data-thread-id="{{ $thread['id'] ?? '' }}">
+                                    <img src="{{ $thread['avatar'] ?? 'https://placehold.co/96x96/e2e8f0/475569?text=VT' }}"
+                                        alt="{{ $thread['name'] ?? '' }}" class="vt-thread-avatar"> --}}
                                     <div class="vt-thread-meta">
                                         <div class="vt-thread-name">{{ $thread['name'] ?? '' }}</div>
                                         <div class="vt-thread-preview">{{ $thread['last_message'] ?? '' }}</div>
@@ -684,6 +697,29 @@
                         </div>
 
                         <div class="vt-chat-footer">
+                            @if ($canChat ?? false)
+                                <form method="POST" action="{{ route('messages.store') }}" id="messageForm">
+                                    @csrf
+                                    <input type="hidden" name="receiver_id" value="{{ $activeThread['id'] ?? '' }}">
+                                    <input type="hidden" name="tab" value="{{ $tab ?? 'all' }}">
+                                    <div class="vt-input-pill">
+                                        <i class="bi bi-paperclip text-secondary" aria-hidden="true"></i>
+                                        <input type="text" name="body" id="messageInput" placeholder="メッセージを入力..."
+                                            autocomplete="off">
+                                        <i class="bi bi-emoji-smile text-secondary" aria-hidden="true"></i>
+                                        <button type="submit" class="vt-send-btn" aria-label="送信">
+                                            <i class="bi bi-send-fill" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            @else
+                                <div class="text-center text-secondary small py-2">
+                                    相互フォローしている相手、またはAdminとだけチャットできます。
+                                </div>
+                            @endif
+                        </div>
+
+                        {{-- <div class="vt-chat-footer">
                             <form method="POST" action="{{ url('/messages') }}" id="messageForm">
                                 @csrf
                                 <input type="hidden" name="thread_id" value="{{ $activeThread['id'] ?? '' }}">
@@ -697,7 +733,7 @@
                                     </button>
                                 </div>
                             </form>
-                        </div>
+                        </div> --}}
                     </section>
                 </div>
             </main>
@@ -706,52 +742,13 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const filterBtns = document.querySelectorAll('.vt-filter-btn');
-            const threadItems = document.querySelectorAll('.vt-thread-item');
-
-            filterBtns.forEach((btn) => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    filterBtns.forEach((b) => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    const filter = btn.dataset.filter;
-                    threadItems.forEach((item) => {
-                        const match = filter === 'all' || item.dataset.type === filter;
-                        item.style.display = match ? 'flex' : 'none';
-                    });
-                });
-            });
-
-            threadItems.forEach((item) => {
-                item.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    threadItems.forEach((t) => t.classList.remove('is-active'));
-                    item.classList.add('is-active');
-                });
-            });
-
             const form = document.getElementById('messageForm');
             const input = document.getElementById('messageInput');
-            const body = document.getElementById('chatBody');
 
-            if (form && input && body) {
+            if (form && input) {
                 form.addEventListener('submit', (e) => {
-                    const text = input.value.trim();
-                    if (!text) {
+                    if (!input.value.trim()) {
                         e.preventDefault();
-                        return;
-                    }
-                    if (form.getAttribute('action') === '#local') {
-                        e.preventDefault();
-                        const row = document.createElement('div');
-                        row.className = 'vt-msg-row is-mine';
-                        row.innerHTML =
-                            `<span class="vt-msg-time">今 ✓✓</span><div class="vt-bubble"></div>`;
-                        row.querySelector('.vt-bubble').textContent = text;
-                        body.appendChild(row);
-                        body.scrollTop = body.scrollHeight;
-                        input.value = '';
                     }
                 });
             }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CreatorProfile;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -16,10 +17,18 @@ class UserController extends Controller
             $theme = 'sky';
         }
 
+        /** @var User|null $authUser */
+        $authUser = Auth::user();
+
+        $isMutualFollow = $authUser ? $authUser->isMutualFollow($user) : false;
+        $canChat = $authUser ? $authUser->canChatWith($user) : false;
+
         return view('users.show', [
             'user' => $user,
             'profile' => $profile,
             'theme' => $theme,
+            'isMutualFollow' => $isMutualFollow,
+            'canChat' => $canChat,
         ]);
     }
 }
