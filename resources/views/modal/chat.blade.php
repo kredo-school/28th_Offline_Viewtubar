@@ -560,6 +560,13 @@
                             </a>
                         </li>
                         <li>
+                            <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
+                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                <span>ウェブサイトを見る</span>
+                            </a>
+                        </li>
+                        <li>
                             <a href="{{ route('profile.edit') }}" class="vt-nav-link">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                 <span>プロフィール編集</span>

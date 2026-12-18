@@ -402,7 +402,7 @@
                         <li>
                             <a href="{{ route('profile.index') }}"
                                 class="vt-nav-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
-                                 <i class="bi bi-house-door" aria-hidden="true"></i>
+                                <i class="bi bi-house-door" aria-hidden="true"></i>
                                 <span>ホーム</span>
                             </a>
                         </li>
@@ -418,6 +418,13 @@
                                 class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
                                 <i class="bi bi-chat-dots" aria-hidden="true"></i>
                                 <span>チャット</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
+                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                <span>ウェブサイトを見る</span>
                             </a>
                         </li>
                         <li>
@@ -462,7 +469,8 @@
                     <div class="vt-notif-tabs" role="tablist" aria-label="通知フィルター">
                         <button type="button" class="vt-tab-btn is-active" data-filter="all">
                             <span>すべて</span>
-                            <span class="badge rounded-pill bg-white text-primary" id="allTabCount">{{ count($notifications) }}</span>
+                            <span class="badge rounded-pill bg-white text-primary"
+                                id="allTabCount">{{ count($notifications) }}</span>
                         </button>
                         <button type="button" class="vt-tab-btn" data-filter="follow">フォロー</button>
                         <button type="button" class="vt-tab-btn" data-filter="comment">コメント</button>
@@ -473,11 +481,13 @@
                     <div class="vt-notif-list" id="notificationList">
                         @forelse ($notifications as $item)
                             <a href="{{ $item['url'] ?? '#' }}"
-                               class="vt-notif-item {{ !empty($item['unread']) ? 'is-unread' : '' }}"
-                               data-type="{{ $item['type'] }}">
+                                class="vt-notif-item {{ !empty($item['unread']) ? 'is-unread' : '' }}"
+                                data-type="{{ $item['type'] }}">
                                 <div class="vt-notif-left">
-                                    <span class="vt-unread-dot" style="{{ empty($item['unread']) ? 'opacity: 0;' : '' }}"></span>
-                                    <img src="{{ $item['avatar'] }}" alt="{{ $item['actor_name'] ?? '通知' }}" class="vt-notif-avatar">
+                                    <span class="vt-unread-dot"
+                                        style="{{ empty($item['unread']) ? 'opacity: 0;' : '' }}"></span>
+                                    <img src="{{ $item['avatar'] }}" alt="{{ $item['actor_name'] ?? '通知' }}"
+                                        class="vt-notif-avatar">
                                     <div class="min-w-0">
                                         <div class="vt-notif-title">{{ $item['title'] }}</div>
                                         @if (!empty($item['message']))
