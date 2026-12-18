@@ -299,11 +299,14 @@
                                 <i class="bi bi-chat-dots" aria-hidden="true"></i>
                                 <span>チャット</span>
                             </a>
-                            {{-- <a href="#" class="vt-nav-link" data-bs-toggle="modal" data-bs-target="#chatModal">
-                                <i class="bi bi-chat-dots" aria-hidden="true"></i>
-                                <span>チャット</span>
-                            </a> --}}
                         </li>
+                        <li>
+                            <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
+                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                <span>ウェブサイトを見る</span>
+                            </a>
+                        </li>                        
                         {{-- モーダル起動用のボタン --}}
                         <li>
                             <a href="{{ route('profile.edit') }}" class="vt-nav-link">
