@@ -63,7 +63,7 @@ class CreatorProfileController extends Controller
         $profile->save();
 
         return redirect()
-            ->route('creators.show', ['id' => $user->id])
+            ->route('creators.show', ['creator' => $profile->id]) // または ['creator' => $profile]
             ->with('success', 'プロフィールを保存しました！');
-    }
+        }
 }
