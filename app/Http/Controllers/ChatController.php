@@ -32,21 +32,36 @@ class ChatController extends Controller
             };
         })->values();
 
-        // 3. 選択中の相手ID（指定がなければ絞り込み後の最初の相手）
-        $selectedUserId = (int) $request->query('user_id', $users->first()?->id ?? 0);
-        $selectedUser = $users->firstWhere('id', $selectedUserId)
-            ?? $eligibleUsers->firstWhere('id', $selectedUserId);
+        // 3. 選択中の相手ID（指定があれば許可リスト内か検証）
+        $requestedUserId = $request->query('user_id');
+        if ($requestedUserId !== null && $requestedUserId !== '') {
+            $selectedUserId = (int) $requestedUserId;
+            $selectedUser = $eligibleUsers->firstWhere('id', $selectedUserId);
+
+            if (! $selectedUser) {
+                return redirect()
+                    ->route('messages.index', ['tab' => $tab])
+                    ->with('error', '相互フォローの相手、またはAdminとだけチャットできます。');
+            }
+        } else {
+            $selectedUser = $users->first();
+            $selectedUserId = (int) ($selectedUser?->id ?? 0);
+        }
 
         // 4. 自分と選択中ユーザーのやり取り + 一斉送信メッセージを取得
         $dbMessages = Message::with(['sender', 'receiver'])
             ->where(function ($query) use ($authUser, $selectedUserId) {
-                $query->where(function ($q) use ($authUser, $selectedUserId) {
-                    $q->where('sender_id', $authUser->id)
-                        ->where('receiver_id', $selectedUserId);
-                })->orWhere(function ($q) use ($authUser, $selectedUserId) {
-                    $q->where('sender_id', $selectedUserId)
-                        ->where('receiver_id', $authUser->id);
-                })->orWhere('is_broadcast', true);
+                if ($selectedUserId > 0) {
+                    $query->where(function ($q) use ($authUser, $selectedUserId) {
+                        $q->where('sender_id', $authUser->id)
+                            ->where('receiver_id', $selectedUserId);
+                    })->orWhere(function ($q) use ($authUser, $selectedUserId) {
+                        $q->where('sender_id', $selectedUserId)
+                            ->where('receiver_id', $authUser->id);
+                    })->orWhere('is_broadcast', true);
+                } else {
+                    $query->where('is_broadcast', true);
+                }
             })
             ->orderBy('created_at')
             ->get();
@@ -73,11 +88,13 @@ class ChatController extends Controller
             'receiver_id' => ['nullable', 'integer', 'exists:users,id'],
             'is_broadcast' => ['nullable', 'boolean'],
             'body' => ['required', 'string', 'max:2000'],
+            'tab' => ['nullable', 'string', 'in:all,group,individual,admin'],
         ]);
 
         /** @var User $authUser */
         $authUser = $request->user();
         $isBroadcast = $request->boolean('is_broadcast');
+        $receiverId = null;
 
         // 一斉送信は Admin (role = 1) のみ許可
         if ($isBroadcast) {
@@ -89,8 +106,10 @@ class ChatController extends Controller
                 return back()->withErrors(['receiver_id' => '送信相手を選択してください。']);
             }
 
+            $receiverId = (int) $validated['receiver_id'];
+
             /** @var User $receiver */
-            $receiver = User::findOrFail((int) $validated['receiver_id']);
+            $receiver = User::findOrFail($receiverId);
 
             // 相互フォロー または Admin(1) 以外からの送信をブロック
             if (! $this->chatEligibility->canSendMessage($authUser, $receiver)) {
@@ -100,14 +119,15 @@ class ChatController extends Controller
 
         Message::create([
             'sender_id' => $authUser->id,
-            'receiver_id' => $isBroadcast ? null : ($validated['receiver_id'] ?? null),
+            'receiver_id' => $receiverId,
             'is_broadcast' => $isBroadcast,
             'body' => $validated['body'],
             'read_at' => null,
         ]);
 
-        return redirect()->route('messages.index', [
-            'user_id' => $validated['receiver_id'] ?? null,
-        ]);
+        return redirect()->route('messages.index', array_filter([
+            'user_id' => $receiverId,
+            'tab' => $validated['tab'] ?? null,
+        ]));
     }
 }
