@@ -483,12 +483,17 @@
                 </div>
 
                 @if (\Illuminate\Support\Facades\Route::has('login'))
-                    <a href="{{ route('login') }}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
-                        {{ $copy['login'] }}
-                    <a href="{{ auth()->check() ? route('profile.index') : route('login') }}"
-                        class="btn btn-outline-primary">
-                        {{ auth()->check() ? ($language === 'en' ? 'My Profile' : 'マイページ') : $copy['login'] }}
-                    </a>
+                    @auth
+                        <a href="{{ auth()->user()->isAdmin() ? route('admin.home') : route('profile.index') }}"
+                            class="btn btn-outline-primary">
+                            {{ $language === 'en' ? 'My Profile' : 'マイページ' }}
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}"
+                            class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                            {{ $copy['login'] }}
+                        </a>
+                    @endauth
                 @else
                     <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" disabled>
                         {{ $copy['login'] }}

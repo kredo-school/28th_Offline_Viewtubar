@@ -100,7 +100,7 @@
                 </div>
 
                 {{-- 丸いユーザーアイコン（押すとマイページへ） --}}
-                <a href="{{ route('profile.index') }}"
+                <a href="{{ auth()->check() && auth()->user()->isAdmin() ? route('admin.home') : route('profile.index') }}"
                     class="vt-nav-avatar-link"
                     title="マイページ"
                     aria-label="マイページ">
