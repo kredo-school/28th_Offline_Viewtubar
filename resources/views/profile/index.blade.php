@@ -7,7 +7,7 @@
 
         $displayName = $profile->account_name ?? ($user->name ?? 'Marco Galvez');
         $handle = $user->handle ?? '@' . \Illuminate\Support\Str::slug($user->name ?? 'marcogalvez', '');
-        $bio = $profile->overview ?? "ゲームと音楽が大好きです！\n一緒に楽しい時間を過ごしましょう！🎮";
+        $bio = $profile->bio ?? ''; // ← 「ゲームと音楽…」の固定文言を削除
         $avatarUrl = !empty($profile?->hero_image)
             ? (\Illuminate\Support\Str::startsWith($profile->hero_image, ['http://', 'https://'])
                 ? $profile->hero_image
@@ -37,10 +37,9 @@
             max-width: 1220px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 220px 1fr;
+            grid-template-columns: 220px minmax(0, 1fr);
             gap: 20px;
-            /* 左右のカラムの高さを揃える */
-            align-items: stretch;
+            align-items: start;
         }
 
         /* 左サイドバー（ViewTubarネイビー） */
@@ -53,7 +52,8 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 540px;
+            /* 右側の高さに合わせる（必要なら height: 100%; に変更） */
+            min-height: 100%;
         }
 
         .vt-brand-box {
@@ -117,45 +117,46 @@
 
         /* 右メインエリア */
         .vt-main-panel {
+            flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            gap: 18px;
-            /* 左のnavの高さに合わせて右パネル全体を伸ばす */
-            height: 100%;
+            gap: 12px;
+            /* 18px → 12px で全体を上に詰める */
         }
 
         .vt-profile-banner {
-            /* 下の「投稿・フォロワー・フォロー中」カードを押し下げつつ、水色エリアを縦に広げる */
-            flex: 1;
+            background: linear-gradient(90deg, #e0f2fe 0%, #f0f9ff 60%, #dbeafe 100%);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 16px;
+            padding: 16px 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
+            gap: 24px;
+            flex-wrap: nowrap;
         }
 
         .vt-profile-left {
             display: flex;
             align-items: center;
-            gap: 22px;
+            gap: 20px;
             min-width: 0;
         }
 
         .vt-avatar-ring {
-            width: 112px;
-            height: 112px;
-            border-radius: 999px;
-            padding: 4px;
-            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            width: 104px;
+            height: 104px;
+            border-radius: 50%;
             flex-shrink: 0;
+            overflow: hidden;
         }
 
         .vt-avatar-img {
             width: 100%;
             height: 100%;
-            border-radius: 999px;
+            border-radius: 50%;
             object-fit: cover;
-            background: #ffffff;
             display: block;
         }
 
@@ -180,7 +181,7 @@
             white-space: pre-line;
         }
 
-        /* 右側SNSアイコン群（「プロフィールを編集」ボタンは非表示・削除） */
+        /* 右側SNSアイコン群 */
         .vt-sns-row {
             display: flex;
             align-items: center;
@@ -223,20 +224,57 @@
             background: #64748b;
         }
 
-        /* 投稿 / フォロワー / フォロー中 エリア */
-        .vt-stats-card {
-            background: #ffffff;
-            border: 1.5px solid #dbeafe;
-            border-radius: 20px;
-            padding: 20px 28px;
-            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+        /* フォロー状況（2カラム横並び） */
+        .vt-follow-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
         }
 
-        .vt-stats-grid {
+        .vt-follow-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 18px 22px;
+            text-decoration: none;
+            color: #0f172a;
             display: flex;
-            align-items: center;
-            gap: 40px;
-            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 96px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .vt-follow-card:hover {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+
+        .vt-follow-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .vt-follow-num {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .vt-follow-icon-heart {
+            color: #ec4899;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .vt-follow-icon-users {
+            color: #64748b;
+            font-size: 1.25rem;
+            line-height: 1;
         }
 
         .vt-stat-num {
@@ -249,7 +287,142 @@
         .vt-stat-label {
             font-size: 0.85rem;
             color: #64748b;
-            margin-top: 2px;
+            margin-bottom: 6px;
+        }
+
+        /* セクション見出し */
+        .vt-section {
+            margin-top: 0;
+        }
+
+        .vt-section-title {
+            /* font-size: 1rem;
+                        font-weight: 800;
+                        color: #0f172a;
+                        margin-bottom: 10px; */
+            font-size: 1rem;
+            /* フォロー状況・閲覧履歴と同じサイズ */
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        /* 閲覧履歴カード */
+        .vt-history-card,
+        .vt-visitors-card {
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .vt-mini-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .vt-mini-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vt-site-link {
+            display: block;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #475569;
+            text-decoration: none;
+            padding-top: 10px;
+            margin-top: 12px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .vt-site-link:hover {
+            color: #1d4ed8;
+        }
+
+        /* 来てくれた人（JS不要のラジオタブ） */
+        .vt-tab-radio {
+            display: none;
+        }
+
+        .vt-visitor-tab-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 10px;
+            margin-bottom: 6px;
+        }
+
+        .vt-tab-label {
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #334155;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+        }
+
+        #vt-tab-login:checked~.vt-visitor-tab-bar label[for="vt-tab-login"],
+        #vt-tab-guest:checked~.vt-visitor-tab-bar label[for="vt-tab-guest"] {
+            background: #e2e8f0;
+            color: #0f172a;
+            border-color: #94a3b8;
+        }
+
+        .vt-tab-panel {
+            display: none;
+        }
+
+        #vt-tab-login:checked~.vt-tab-panels .vt-panel-login,
+        #vt-tab-guest:checked~.vt-tab-panels .vt-panel-guest {
+            display: block;
+        }
+
+        .vt-visitor-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 4px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .vt-visitor-row:last-child {
+            border-bottom: none;
+        }
+
+        .vt-visitor-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #dbeafe;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .vt-visitor-dot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         @media (max-width: 900px) {
@@ -262,8 +435,12 @@
             }
 
             .vt-profile-banner {
-                flex-direction: column;
+                flex-wrap: wrap;
                 align-items: flex-start;
+            }
+
+            .vt-follow-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -330,12 +507,31 @@
                 @endif
             </aside>
 
+            @php
+                $profile = $profile ?? ($user->creatorProfile ?? null);
+                $avatarPath = $profile->avatar ?? null;
+
+                if ($avatarPath) {
+                    $avatarUrl = \Illuminate\Support\Str::startsWith($avatarPath, ['http://', 'https://'])
+                        ? $avatarPath
+                        : asset('storage/' . ltrim($avatarPath, '/'));
+                } else {
+                    $avatarUrl = null;
+                }
+
+                $displayName = $profile->account_name ?? ($user->name ?? 'VT');
+            @endphp
+
             {{-- メインコンテンツ（ヘッダーバナー + 投稿・フォロワー・フォロー中まで） --}}
             <main class="vt-main-panel" aria-label="マイページ">
                 <section class="vt-profile-banner">
                     <div class="vt-profile-left">
                         <div class="vt-avatar-ring">
-                            <img src="{{ $avatarUrl }}" alt="{{ $displayName }}" class="vt-avatar-img">
+                            @if ($avatarUrl)
+                                <img src="{{ $avatarUrl }}" alt="{{ $displayName }}" class="vt-avatar-img">
+                            @else
+                                <span class="vt-avatar-fallback">VT</span>
+                            @endif
                         </div>
 
                         <div class="min-w-0">
@@ -393,9 +589,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
                 </div>
                 <div class="modal-body"> --}}
-    <!-- ここにチャット画面の内容を入れる -->
-    </div>
-    </div>
-    </div>
+                    <!-- ここにチャット画面の内容を入れる -->
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
