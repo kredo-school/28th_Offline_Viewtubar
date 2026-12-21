@@ -24,6 +24,7 @@
         $websiteUrl = $profile->featured_video_url ?? url('/');
     @endphp
 
+    {{-- サイドバー --}}
     <style>
         .vt-mypage-wrap {
             min-height: calc(100vh - 64px);
@@ -269,6 +270,7 @@
 
     <div class="vt-mypage-wrap">
         <div class="vt-mypage-shell">
+
             {{-- 左ナビゲーション --}}
             <aside class="vt-left-nav" aria-label="サイドメニュー">
                 <div>
@@ -280,11 +282,11 @@
                         <li>
                             <a href="{{ route('profile.index') }}"
                                 class="vt-nav-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
-                                 <i class="bi bi-house-door" aria-hidden="true"></i>
+                                <i class="bi bi-house-door" aria-hidden="true"></i>
                                 <span>ホーム</span>
                             </a>
                         </li>
-                    
+
                         <li>
                             <a href="{{ route('notifications.index') }}"
                                 class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}">
@@ -306,7 +308,7 @@
                                 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                                 <span>ウェブサイトを見る</span>
                             </a>
-                        </li>                        
+                        </li>
                         {{-- モーダル起動用のボタン --}}
                         <li>
                             <a href="{{ route('profile.edit') }}" class="vt-nav-link">
@@ -391,9 +393,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
                 </div>
                 <div class="modal-body"> --}}
-                    <!-- ここにチャット画面の内容を入れる -->
-                </div>
-            </div>
-        </div>
+    <!-- ここにチャット画面の内容を入れる -->
+    </div>
+    </div>
+    </div>
     </div>
 @endsection
