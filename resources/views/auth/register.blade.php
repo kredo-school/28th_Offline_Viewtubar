@@ -199,7 +199,7 @@
 
             <!-- ロゴ・タイトル -->
             <div class="text-center">
-                <img src="{{ asset('images/viewtubar-logo.jpg.jpg') }}" class="logo" alt="ViewTubar">
+                <x-logo />
                 <h2 class="register-title">アカウントを登録</h2>
                 <p class="description mb-4">ViewTubarでクリエイターやコンテンツを楽しもう</p>
             </div>

@@ -41,7 +41,7 @@
         gap: 8px;
     }
 
-    .viewtubar-logo.is-sm .logo-icon .play-badge{
+    .viewtubar-log.is-sm .logo-icon .play-badge{
         width: 34px;
         height: 24px;
     }

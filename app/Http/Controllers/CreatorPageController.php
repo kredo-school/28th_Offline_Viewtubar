@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CreatorProfile;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CreatorPageController extends Controller
 {
@@ -14,6 +16,16 @@ class CreatorPageController extends Controller
         if (! in_array($theme, ['sky', 'ocean', 'ice'], true)) {
             $theme = 'sky';
         }
+
+        //フォロー中かどうかを判定
+        $isFollowing = false;
+        if (Auth::check()) {
+            $isFollowing = DB::table('follows')
+                ->where('follower_id', Auth::id())
+                ->where('following_id', $id)
+                ->exists();
+        }
+
 
         $creator = (object) [
             'id' => $id,
@@ -66,6 +78,34 @@ class CreatorPageController extends Controller
             'profile' => $profile,
             'creator' => $creator,
             'theme' => $theme,
+            'isFollowing' => $isFollowing,
         ]);
+    }
+
+    // フォロー登録処理 
+    public function follow($id)
+    {
+        if (Auth::id() !== (int) $id) {
+            DB::table('follows')->updateOrInsert([
+                'follower_id' => Auth::id(),
+                'following_id' => $id,
+            ], [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        return back();
+    }
+
+    // フォロー解除処理 
+    public function unfollow($id)
+    {
+        DB::table('follows')
+            ->where('follower_id', Auth::id())
+            ->where('following_id', $id)
+            ->delete();
+
+        return back();
     }
 }
