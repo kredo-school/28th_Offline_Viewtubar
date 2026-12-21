@@ -525,9 +525,8 @@
             background: linear-gradient(135deg, #fb7185, #e11d48);
         }
 
-        
 
-        
+
 
         @media (max-width: 576px) {
             .vt-hero-actions {
