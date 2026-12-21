@@ -565,33 +565,96 @@
                     </div>
                 </section>
 
-                {{-- フォロワー / フォロー中 --}}
-                <div class="d-flex align-items-center gap-4">
-                    <a href="{{ route('profile.followers') }}" class="text-decoration-none text-dark">
-                        <span class="fw-bold fs-5">{{ $followersCount ?? '2.5K' }}</span>
-                        <span class="text-secondary ms-1">フォロワー</span>
-                    </a>
 
-                    <a href="{{ route('profile.following') }}" class="text-decoration-none text-dark">
-                        <span class="fw-bold fs-5">{{ $followingCount ?? '150' }}</span>
-                        <span class="text-secondary ms-1">フォロー中</span>
-                    </a>
-                </div>
+                {{-- 1. フォロー状況 --}}
+
+                <section class="vt-section">
+                    <h2 class="vt-section-title">フォロー状況</h2>
+                    <div class="vt-follow-grid">
+                        <a href="{{ route('profile.following') }}" class="vt-follow-card">
+                            <div>
+                                <div class="vt-follow-label">フォロー中</div>
+                                <div class="vt-follow-num">{{ $followingCountNum }} 人</div>
+                            </div>
+                            <i class="bi bi-heart-fill vt-follow-icon-heart" aria-hidden="true"></i>
+                        </a>
+
+                        <a href="{{ route('profile.followers') }}" class="vt-follow-card">
+                            <div>
+                                <div class="vt-follow-label">フォロワー数</div>
+                                <div class="vt-follow-num">{{ $followersCountNum }} 人</div>
+                            </div>
+                            <i class="bi bi-people vt-follow-icon-users" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
+
+                {{-- 2. 最近チェックしたクリエイター（閲覧履歴） --}}
+                <section class="vt-section mt-4" aria-label="最近チェックしたクリエイター">
+                    <h2 class="vt-section-title">最近チェックしたクリエイター（閲覧履歴）</h2>
+                    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4">
+                        @forelse ($recentCreators ?? [] as $creator)
+                            <div class="col">
+                                <div class="vt-history-card h-100 d-flex flex-column justify-content-between">
+                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                        <div class="d-flex align-items-center gap-2 min-w-0">
+                                            <span class="vt-mini-avatar">
+                                                <i class="bi bi-controller" aria-hidden="true"></i>
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="fw-bold text-dark text-truncate">{{ $creator['name'] }}</div>
+                                                <span
+                                                    class="badge rounded-pill {{ $creator['badge_class'] ?? 'bg-primary-subtle text-primary' }}">
+                                                    {{ $creator['badge'] }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted flex-shrink-0">{{ $creator['time'] }}</small>
+                                    </div>
+                                    <a href="{{ $creator['url'] }}" class="vt-site-link">
+                                        専用サイトを見る →
+                                    </a>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="col-12">
+                                <div class="vt-history-card text-muted">
+                                    まだ閲覧履歴はありません。クリエイターページを見るとここに表示されます。
+                                </div>
+                            </div>
+                        @endforelse
+                    </div>
+                </section>
+
+                {{-- 来てくれたクリエイター（ログインユーザー履歴枠の上） --}}
+                <section class="vt-section">
+                    <h2 class="vt-section-title">来てくれたクリエイター</h2>
+                    <div class="vt-visitors-card">
+                        <div class="vt-visitor-tabs">
+                            <input type="radio" name="vt_visitor_tab" id="vt-tab-login" class="vt-tab-radio" checked>
+                            <input type="radio" name="vt_visitor_tab" id="vt-tab-guest" class="vt-tab-radio">
+
+                            <div class="vt-visitor-tab-bar">
+                                <label for="vt-tab-login" class="vt-tab-label">
+                                    ログインユーザー履歴 <span class="text-muted small"></span>
+                                </label>
+                                <label for="vt-tab-guest" class="vt-tab-label">
+                                    未ログインユーザー履歴 <span class="text-muted small"></span>
+                                </label>
+                            </div>
+
+                            <div class="vt-tab-panels">
+                                <div class="vt-tab-panel vt-panel-login">
+                                    {{-- $loggedInVisitors ループ --}}
+                                </div>
+                                <div class="vt-tab-panel vt-panel-guest">
+                                    {{-- $guestVisitors ループ --}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
             </main>
-        </div>
-    </div>
-    {{-- モーダル本体を追加 --}}
-    {{-- <div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="chatModalLabel">チャット</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
-                </div>
-                <div class="modal-body"> --}}
-                    <!-- ここにチャット画面の内容を入れる -->
-                </div>
-            </div>
         </div>
     </div>
 @endsection
