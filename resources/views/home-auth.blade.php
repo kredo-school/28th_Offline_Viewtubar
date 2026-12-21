@@ -482,6 +482,95 @@
         body.dark-mode .search-bar-inner {
             background: #0f172a !important;
         }
+
+        {{-- サイドバー --}} .vt-mypage-wrap {
+            min-height: calc(100vh - 64px);
+            background: #f4f8fc;
+            padding: 20px 16px 48px;
+            color: #0f172a;
+        }
+
+        .vt-mypage-shell {
+            max-width: 1220px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 20px;
+            /* 左右のカラムの高さを揃える */
+            align-items: stretch;
+        }
+
+        /* 左サイドバー（ViewTubarネイビー） */
+        .vt-left-nav {
+            background: #1e3a5f;
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 18px 12px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 540px;
+        }
+
+        .vt-brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 10px 18px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            margin-bottom: 12px;
+        }
+
+        .vt-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .vt-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .vt-nav-link:hover,
+        .vt-nav-link.is-active {
+            background: rgba(56, 189, 248, 0.2);
+            color: #ffffff;
+        }
+
+        .vt-logout-btn {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #fca5a5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .vt-logout-btn:hover {
+            background: rgba(248, 113, 113, 0.12);
+        }
     </style>
 </head>
 
@@ -568,60 +657,130 @@
         </div>
     </header>
 
-    <!-- banner -->
-    <section class="banner py-5" aria-label="{{ $copy['intro'] }}">
+    <div class="vt-mypage-wrap">
+        <div class="vt-mypage-shell">
+            {{-- 左ナビゲーション --}}
+            <aside class="vt-left-nav" aria-label="サイドメニュー">
+                <div>
+                    <div class="vt-brand-box">
+                        <x-logo :dark="true" size="sm" />
+                    </div>
 
-        <!-- キラキラ＆バブル -->
-        <span class="sparkle-lg" style="top: 14%; left: 6%; font-size: 1.4rem;">✦</span>
-        <span class="sparkle delay-1" style="top: 28%; left: 16%; font-size: 0.9rem;">✦</span>
-        <span class="sparkle-lg delay-2" style="bottom: 20%; left: 8%; font-size: 1.1rem;">✦</span>
-        <span class="sparkle" style="bottom: 14%; left: 28%; font-size: 0.85rem;">✦</span>
-        <span class="sparkle-lg delay-1" style="top: 16%; left: 42%; font-size: 1.2rem;">✦</span>
+                    <ul class="vt-nav-list">
+                        <li>
+                            <a href="{{ route('home') }}"
+                                class="vt-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
+                                <i class="bi bi-house-door" aria-hidden="true"></i>
+                                <span>ホーム</span>
+                            </a>
+                        </li>
 
-        <!-- 光るバブル -->
-        <div class="hero-bubble" style="width: 34px; height: 34px; top: 18%; left: 3%; opacity: 0.45;"></div>
-        <div class="hero-bubble slow" style="width: 18px; height: 18px; bottom: 26%; left: 13%; opacity: 0.55;"></div>
-        <div class="hero-bubble" style="width: 24px; height: 24px; top: 12%; left: 34%; opacity: 0.4;"></div>
-        <div class="hero-bubble slow" style="width: 42px; height: 42px; bottom: -8px; left: 46%; opacity: 0.3;"></div>
+                        <li>
+                            <a href="{{ route('notifications.index') }}"
+                                class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}">
+                                <i class="bi bi-bell" aria-hidden="true"></i>
+                                <span>お知らせ</span>
+                            </a>
+                        </li>
 
-        <!-- 飾りアイコン -->
-        <i class="bi bi-stars banner-deco"
-            style="font-size: 2.4rem; top: 10%; left: 2%; transform: rotate(-10deg); opacity: 0.25;"></i>
-        <i class="bi bi-camera-video banner-deco"
-            style="font-size: 2.2rem; bottom: 10%; left: 20%; transform: rotate(12deg); opacity: 0.18;"></i>
-
-        <div class="banner-blob-left-top"></div>
-        <div class="banner-blob-left-bottom"></div>
-        <div class="banner-blob-right"></div>
-        <span class="sparkle delay-1" style="top: 18%; left: 4%; font-size: 0.9rem;">✦</span>
-        <span class="sparkle delay-2" style="bottom: 18%; left: 2%; font-size: 0.8rem;">✦</span> <i
-            class="bi bi-headphones banner-deco"
-            style="font-size: 3.2rem; top: 18%; right: 32%; transform: rotate(-12deg);"></i>
-
-        <i class="bi bi-controller banner-deco"
-            style="font-size: 3rem; bottom: 10%; right: 29%; transform: rotate(10deg);"></i>
-        <i class="bi bi-music-note-beamed banner-deco"
-            style="font-size: 2.2rem; top: 14%; right: 4%; transform: rotate(15deg);"></i>
-        <i class="bi bi-play-btn banner-deco"
-            style="font-size: 2.2rem; bottom: 12%; right: 4%; transform: rotate(-10deg);"></i>
-        <span class="sparkle" style="top: 22%; left: 58%; font-size: 1.2rem;">✦</span>
-        <span class="sparkle delay-1" style="bottom: 24%; left: 62%; font-size: 1.5rem;">✦</span>
-        <span class="sparkle delay-2" style="top: 15%; right: 16%; font-size: 1rem;">✦</span>
-
-        <div class="container position-relative" style="z-index: 1;">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-8">
-                    <span class="badge rounded-pill banner-badge mb-3 px-3 py-2" lang="en">FIND YOUR PEOPLE</span>
-                    <h1 class="h1 fw-bold mb-3" style="text-shadow: 0 2px 10px rgba(255, 255, 255, 0.92);">
-                        {{ $copy['tagline'] }}
-                    </h1>
-                    <p class="mb-0 fs-6" style="color: rgba(255, 255, 255, 0.92);">
-                        {{ $copy['intro_text'] }}
-                    </p>
+                        <li>
+                            <a href="{{ route('messages.index') }}"
+                                class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
+                                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                                <span>チャット</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
+                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                <span>ウェブサイトを見る</span>
+                            </a>
+                        </li>
+                        {{-- モーダル起動用のボタン --}}
+                        <li>
+                            <a href="{{ route('profile.edit') }}" class="vt-nav-link">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                <span>プロフィール編集</span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
 
-                {{-- 新規登録ボタン --}}
-                {{-- <div class="col-lg-4">
+                @if (\Illuminate\Support\Facades\Route::has('logout'))
+                    <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                        @csrf
+                        <button type="submit" class="vt-logout-btn">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            <span>ログアウト</span>
+                        </button>
+                    </form>
+                @endif
+            </aside>
+            <div>
+
+                <!-- banner -->
+                <section class="banner py-5" aria-label="{{ $copy['intro'] }}">
+
+                    <!-- キラキラ＆バブル -->
+                    <span class="sparkle-lg" style="top: 14%; left: 6%; font-size: 1.4rem;">✦</span>
+                    <span class="sparkle delay-1" style="top: 28%; left: 16%; font-size: 0.9rem;">✦</span>
+                    <span class="sparkle-lg delay-2" style="bottom: 20%; left: 8%; font-size: 1.1rem;">✦</span>
+                    <span class="sparkle" style="bottom: 14%; left: 28%; font-size: 0.85rem;">✦</span>
+                    <span class="sparkle-lg delay-1" style="top: 16%; left: 42%; font-size: 1.2rem;">✦</span>
+
+                    <!-- 光るバブル -->
+                    <div class="hero-bubble" style="width: 34px; height: 34px; top: 18%; left: 3%; opacity: 0.45;">
+                    </div>
+                    <div class="hero-bubble slow"
+                        style="width: 18px; height: 18px; bottom: 26%; left: 13%; opacity: 0.55;">
+                    </div>
+                    <div class="hero-bubble" style="width: 24px; height: 24px; top: 12%; left: 34%; opacity: 0.4;">
+                    </div>
+                    <div class="hero-bubble slow"
+                        style="width: 42px; height: 42px; bottom: -8px; left: 46%; opacity: 0.3;">
+                    </div>
+
+                    <!-- 飾りアイコン -->
+                    <i class="bi bi-stars banner-deco"
+                        style="font-size: 2.4rem; top: 10%; left: 2%; transform: rotate(-10deg); opacity: 0.25;"></i>
+                    <i class="bi bi-camera-video banner-deco"
+                        style="font-size: 2.2rem; bottom: 10%; left: 20%; transform: rotate(12deg); opacity: 0.18;"></i>
+
+                    <div class="banner-blob-left-top"></div>
+                    <div class="banner-blob-left-bottom"></div>
+                    <div class="banner-blob-right"></div>
+                    <span class="sparkle delay-1" style="top: 18%; left: 4%; font-size: 0.9rem;">✦</span>
+                    <span class="sparkle delay-2" style="bottom: 18%; left: 2%; font-size: 0.8rem;">✦</span> <i
+                        class="bi bi-headphones banner-deco"
+                        style="font-size: 3.2rem; top: 18%; right: 32%; transform: rotate(-12deg);"></i>
+
+                    <i class="bi bi-controller banner-deco"
+                        style="font-size: 3rem; bottom: 10%; right: 29%; transform: rotate(10deg);"></i>
+                    <i class="bi bi-music-note-beamed banner-deco"
+                        style="font-size: 2.2rem; top: 14%; right: 4%; transform: rotate(15deg);"></i>
+                    <i class="bi bi-play-btn banner-deco"
+                        style="font-size: 2.2rem; bottom: 12%; right: 4%; transform: rotate(-10deg);"></i>
+                    <span class="sparkle" style="top: 22%; left: 58%; font-size: 1.2rem;">✦</span>
+                    <span class="sparkle delay-1" style="bottom: 24%; left: 62%; font-size: 1.5rem;">✦</span>
+                    <span class="sparkle delay-2" style="top: 15%; right: 16%; font-size: 1rem;">✦</span>
+
+                    <div class="container position-relative" style="z-index: 1;">
+                        <div class="row align-items-center g-4">
+                            <div class="col-lg-8">
+                                <span class="badge rounded-pill banner-badge mb-3 px-3 py-2" lang="en">FIND YOUR
+                                    PEOPLE</span>
+                                <h1 class="h1 fw-bold mb-3"
+                                    style="text-shadow: 0 2px 10px rgba(255, 255, 255, 0.92);">
+                                    {{ $copy['tagline'] }}
+                                </h1>
+                                <p class="mb-0 fs-6" style="color: rgba(255, 255, 255, 0.92);">
+                                    {{ $copy['intro_text'] }}
+                                </p>
+                            </div>
+
+                            {{-- 新規登録ボタン --}}
+                            {{-- <div class="col-lg-4">
                     <div class="glass-card p-4 text-dark">
                         <p class="fw-bold mb-1 fs-6">{{ $copy['creator_title'] }}</p>
                         <p class="small mb-3" style="color: #1e293b;">
@@ -642,124 +801,135 @@
                     </div>
                 </div> --}}
 
-            </div>
-        </div>
-    </section>
-
-    <main class="container py-4">
-        <!-- search area -->
-        <section class="search-area p-4 p-md-5 text-center mb-4">
-            <span class="sparkle" style="top: 18px; left: 26%; color: #38bdf8; font-size: 1.2rem;">✦</span>
-            <span class="sparkle delay-1" style="top: 30px; right: 24%; color: #fb923c; font-size: 1.3rem;">✦</span>
-            <span class="sparkle delay-2" style="bottom: 22px; left: 20%; color: #a78bfa; font-size: 1rem;">✦</span>
-            <span class="sparkle" style="bottom: 26px; right: 20%; color: #f472b6; font-size: 1.1rem;">✦</span>
-
-            <h2 class="search-title h3 mb-1">
-                <span class="me-1">✨</span>
-                <span class="search-title-text">{{ $copy['search_title'] }}</span>
-                <span class="ms-1">✨</span>
-            </h2>
-            <p class="text-black fw-bold small mb-3">{{ $copy['search_text'] }}</p>
-
-            <div class="search-bar-glow">
-                <form action="{{ url()->current() }}" method="GET"
-                    class="search-bar-inner d-flex align-items-center">
-                    <i class="bi bi-search text-secondary me-2"></i>
-                    <input type="search" name="keyword" value="{{ request('keyword') }}"
-                        class="form-control border-0 bg-transparent" aria-label="{{ $copy['keyword'] }}"
-                        placeholder="{{ $copy['keyword'] }}">
-                    <button type="submit" class="btn btn-search-grad flex-shrink-0">
-                        {{ $copy['search'] }}
-                    </button>
-                </form>
-            </div>
-        </section>
-
-        <!-- category -->
-        <div class="d-flex flex-wrap gap-2 mb-4">
-            <a href="{{ request()->fullUrlWithQuery(['category' => null]) }}"
-                class="text-decoration-none category-pill {{ empty($selectedCategory) ? 'active-pill' : 'inactive-pill' }}">
-                {{ $copy['all'] }}
-            </a>
-
-            @foreach ($categoryItems as $category)
-                @php
-                    $categoryKey = $category->slug ?? $category->id;
-                    $categoryLabel =
-                        $language === 'en' && !empty($category->name_en) ? $category->name_en : $category->name;
-                    $isSelected = (string) $selectedCategory === (string) $categoryKey;
-                @endphp
-                <a href="{{ request()->fullUrlWithQuery(['category' => $categoryKey]) }}"
-                    class="text-decoration-none category-pill {{ $isSelected ? 'active-pill' : 'inactive-pill' }}">
-                    {{ $categoryLabel }}
-                </a>
-            @endforeach
-        </div>
-
-        <!-- creator -->
-        <h2 class="h4 fw-bold mb-3">{{ $copy['directory'] }}</h2>
-
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-            @foreach ($creatorItems as $creator)
-                @php
-                    $categoryId = is_array($creator)
-                        ? $creator['category_id'] ?? ($creator['category']['id'] ?? null)
-                        : $creator->category_id ?? ($creator->category->id ?? null);
-
-                    $matchedCategory = collect($categoryItems)->first(function ($cat) use ($categoryId) {
-                        $catId = is_array($cat) ? $cat['id'] ?? null : $cat->id ?? null;
-                        return (string) $catId === (string) $categoryId;
-                    });
-
-                    $catName = is_array($matchedCategory)
-                        ? $matchedCategory['name'] ?? null
-                        : $matchedCategory->name ?? null;
-                    $catNameEn = is_array($matchedCategory)
-                        ? $matchedCategory['name_en'] ?? null
-                        : $matchedCategory->name_en ?? null;
-                    $categoryLabel = $matchedCategory
-                        ? ($language === 'en' && !empty($catNameEn)
-                            ? $catNameEn
-                            : $catName ?? '未分類')
-                        : $copy['uncategorized'] ?? '未分類';
-
-                    $imageName = is_array($creator)
-                        ? $creator['image'] ?? ($creator['avatar'] ?? null)
-                        : $creator->image ?? ($creator->avatar ?? null);
-                    $imagePath = !empty($imageName) ? 'images/' . ltrim($imageName, '/') : null;
-                @endphp
-                <div class="col">
-                    <article class="card creator-card h-100">
-                        @if ($imagePath && is_file(public_path($imagePath)))
-                            <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}"
-                                class="card-img-top object-fit-cover" style="height: 165px;">
-                        @else
-                            <div class="d-grid align-items-center text-center text-white"
-                                style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);"
-                                aria-hidden="true">
-                                <span class="fw-bold fs-5">{{ $categoryLabel }}</span>
-                            </div>
-                        @endif
-
-                        <div class="card-body d-flex flex-column p-3">
-                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
-                                <h3 class="h6 fw-bold mb-0 text-truncate">{{ $creator->account_name }}</h3>
-                                <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
-                            </div>
-                            @if (!empty($creator->bio))
-                                <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
-                            @endif
-                            <a href="{{ route('users.show', $creator->user_id ?? ($creator->id ?? 1)) }}"
-                                class="btn btn-visit-site w-100 mt-auto d-flex justify-content-between align-items-center px-3 py-2">
-                                <span>{{ $copy['view_profile'] }}</span>
-                                <i class="bi bi-arrow-right text-primary"></i>
-                            </a>
                         </div>
-                    </article>
-                </div>
-            @endforeach
+                    </div>
+                </section>
+
+                <main class="container py-4">
+                    <!-- search area -->
+                    <section class="search-area p-4 p-md-5 text-center mb-4">
+                        <span class="sparkle"
+                            style="top: 18px; left: 26%; color: #38bdf8; font-size: 1.2rem;">✦</span>
+                        <span class="sparkle delay-1"
+                            style="top: 30px; right: 24%; color: #fb923c; font-size: 1.3rem;">✦</span>
+                        <span class="sparkle delay-2"
+                            style="bottom: 22px; left: 20%; color: #a78bfa; font-size: 1rem;">✦</span>
+                        <span class="sparkle"
+                            style="bottom: 26px; right: 20%; color: #f472b6; font-size: 1.1rem;">✦</span>
+
+                        <h2 class="search-title h3 mb-1">
+                            <span class="me-1">✨</span>
+                            <span class="search-title-text">{{ $copy['search_title'] }}</span>
+                            <span class="ms-1">✨</span>
+                        </h2>
+                        <p class="text-black fw-bold small mb-3">{{ $copy['search_text'] }}</p>
+
+                        <div class="search-bar-glow">
+                            <form action="{{ url()->current() }}" method="GET"
+                                class="search-bar-inner d-flex align-items-center">
+                                <i class="bi bi-search text-secondary me-2"></i>
+                                <input type="search" name="keyword" value="{{ request('keyword') }}"
+                                    class="form-control border-0 bg-transparent" aria-label="{{ $copy['keyword'] }}"
+                                    placeholder="{{ $copy['keyword'] }}">
+                                <button type="submit" class="btn btn-search-grad flex-shrink-0">
+                                    {{ $copy['search'] }}
+                                </button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- category -->
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <a href="{{ request()->fullUrlWithQuery(['category' => null]) }}"
+                            class="text-decoration-none category-pill {{ empty($selectedCategory) ? 'active-pill' : 'inactive-pill' }}">
+                            {{ $copy['all'] }}
+                        </a>
+
+                        @foreach ($categoryItems as $category)
+                            @php
+                                $categoryKey = $category->slug ?? $category->id;
+                                $categoryLabel =
+                                    $language === 'en' && !empty($category->name_en)
+                                        ? $category->name_en
+                                        : $category->name;
+                                $isSelected = (string) $selectedCategory === (string) $categoryKey;
+                            @endphp
+                            <a href="{{ request()->fullUrlWithQuery(['category' => $categoryKey]) }}"
+                                class="text-decoration-none category-pill {{ $isSelected ? 'active-pill' : 'inactive-pill' }}">
+                                {{ $categoryLabel }}
+                            </a>
+                        @endforeach
+                    </div>
+
+                    <!-- creator -->
+                    <h2 class="h4 fw-bold mb-3">{{ $copy['directory'] }}</h2>
+
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+                        @foreach ($creatorItems as $creator)
+                            @php
+                                $categoryId = is_array($creator)
+                                    ? $creator['category_id'] ?? ($creator['category']['id'] ?? null)
+                                    : $creator->category_id ?? ($creator->category->id ?? null);
+
+                                $matchedCategory = collect($categoryItems)->first(function ($cat) use ($categoryId) {
+                                    $catId = is_array($cat) ? $cat['id'] ?? null : $cat->id ?? null;
+                                    return (string) $catId === (string) $categoryId;
+                                });
+
+                                $catName = is_array($matchedCategory)
+                                    ? $matchedCategory['name'] ?? null
+                                    : $matchedCategory->name ?? null;
+                                $catNameEn = is_array($matchedCategory)
+                                    ? $matchedCategory['name_en'] ?? null
+                                    : $matchedCategory->name_en ?? null;
+                                $categoryLabel = $matchedCategory
+                                    ? ($language === 'en' && !empty($catNameEn)
+                                        ? $catNameEn
+                                        : $catName ?? '未分類')
+                                    : $copy['uncategorized'] ?? '未分類';
+
+                                $imageName = is_array($creator)
+                                    ? $creator['image'] ?? ($creator['avatar'] ?? null)
+                                    : $creator->image ?? ($creator->avatar ?? null);
+                                $imagePath = !empty($imageName) ? 'images/' . ltrim($imageName, '/') : null;
+                            @endphp
+                            <div class="col">
+                                <article class="card creator-card h-100">
+                                    @if ($imagePath && is_file(public_path($imagePath)))
+                                        <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}"
+                                            class="card-img-top object-fit-cover" style="height: 165px;">
+                                    @else
+                                        <div class="d-grid align-items-center text-center text-white"
+                                            style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);"
+                                            aria-hidden="true">
+                                            <span class="fw-bold fs-5">{{ $categoryLabel }}</span>
+                                        </div>
+                                    @endif
+
+                                    <div class="card-body d-flex flex-column p-3">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                            <h3 class="h6 fw-bold mb-0 text-truncate">{{ $creator->account_name }}
+                                            </h3>
+                                            <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
+                                        </div>
+                                        @if (!empty($creator->bio))
+                                            <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
+                                        @endif
+                                        <a href="{{ route('users.show', $creator->user_id ?? ($creator->id ?? 1)) }}"
+                                            class="btn btn-visit-site w-100 mt-auto d-flex justify-content-between align-items-center px-3 py-2">
+                                            <span>{{ $copy['view_profile'] }}</span>
+                                            <i class="bi bi-arrow-right text-primary"></i>
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+                        @endforeach
+                    </div>
+                </main>
+            </div>
         </div>
-    </main>
+    </div>
+
 </body>
 
 </html>
