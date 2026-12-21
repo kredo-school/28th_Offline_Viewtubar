@@ -55,6 +55,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/home', 'home')->name('home');
         Route::get('/contents', 'contents')->name('contents');
         Route::get('/messages', 'messages')->name('messages');
-        Route::get('/users', 'users')->name('users');
+        Route::get('/users', 'users')->name('users.display');
     });
 });
