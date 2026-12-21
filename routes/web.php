@@ -28,6 +28,9 @@ Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show')
 
 // ログイン必須ルート
 Route::middleware('auth')->group(function () {
+
+    Route::post('/creators/{creator}/follow', [CreatorPageController::class, 'follow'])->name('creators.follow');
+    Route::delete('/creators/{creator}/follow', [CreatorPageController::class, 'unfollow'])->name('creators.unfollow');
     Route::get('/creators/{creator}/studio', [CreatorPageController::class, 'studio'])->name('creators.studio');
 
     Route::controller(CreatorProfileController::class)->group(function () {
