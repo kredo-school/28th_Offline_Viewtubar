@@ -29,6 +29,9 @@ class HomeController extends Controller
 
         $creators = $query->latest()->get();
 
-        return view('home', compact('categories', 'creators', 'selectedCategory'));
+        // return view('home', compact('categories', 'creators', 'selectedCategory'));
+        $view = auth()->check() ? 'home-auth' : 'home';
+        return view($view, compact('categories', 'creators', 'selectedCategory'));
+
     }
 }
