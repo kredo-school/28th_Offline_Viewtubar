@@ -527,7 +527,10 @@
 
 
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> origin
 
         @media (max-width: 576px) {
             .vt-hero-actions {
