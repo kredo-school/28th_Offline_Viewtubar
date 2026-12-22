@@ -156,8 +156,8 @@
             --vt-day-event-bg: rgba(56, 189, 248, 0.2);
         }
 
-        /* 3. アイスホワイト（ice） */
-        body[data-theme="ice"] {
+        /* 3. ブラウン（brown） */
+        body[data-theme="brown"] {
             background: linear-gradient(135deg, #fce7f3 0%, #fdf6f0 45%, #ffedd5 100%);
             --vt-card-bg: #fffcf9;
             --vt-hero-bg: linear-gradient(135deg, #fbcfe8 0%, #fed7aa 100%);

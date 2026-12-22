@@ -502,6 +502,9 @@
 
         /* 左サイドバー（ViewTubarネイビー） */
         .vt-left-nav {
+            position: sticky;
+            top: 90px;
+            align-self: start;
             background: #1e3a5f;
             color: #ffffff;
             border-radius: 18px;
@@ -570,6 +573,52 @@
 
         .vt-logout-btn:hover {
             background: rgba(248, 113, 113, 0.12);
+        }
+
+        @media (max-width: 991.98px) {
+            .vt-mypage-shell {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .vt-left-nav {
+                position: static;
+                min-height: 0;
+                padding: 10px;
+            }
+
+            .vt-brand-box {
+                display: none;
+            }
+
+            .vt-left-nav > div {
+                min-width: 0;
+            }
+
+            .vt-nav-list {
+                flex-direction: row;
+                gap: 4px;
+                overflow-x: auto;
+                scrollbar-width: thin;
+            }
+
+            .vt-nav-list > li {
+                flex: 0 0 auto;
+            }
+
+            .vt-nav-link {
+                white-space: nowrap;
+                padding: 9px 10px;
+            }
+
+            .vt-left-nav > form {
+                margin-top: 4px !important;
+            }
+
+            .vt-logout-btn {
+                width: auto;
+                padding: 8px 10px;
+                white-space: nowrap;
+            }
         }
     </style>
 </head>
