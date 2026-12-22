@@ -113,6 +113,25 @@
             background: rgba(248, 113, 113, 0.12);
         }
 
+        .vt-withdraw-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            color: #fca5a5;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        /* 退会リンク用の背景 */
+        .vt-withdraw-link:hover {
+            background: rgba(248, 113, 113, 0.12);
+            color: #fecaca;
+        }
+
         /* 右メインパネル */
         .vt-main-panel {
             display: flex;
@@ -436,15 +455,24 @@
                     </ul>
                 </div>
 
-                @if (\Illuminate\Support\Facades\Route::has('logout'))
-                    <form method="POST" action="{{ route('logout') }}" class="mt-4">
-                        @csrf
-                        <button type="submit" class="vt-logout-btn">
-                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                            <span>ログアウト</span>
-                        </button>
-                    </form>
-                @endif
+                {{-- ログアウト --}}
+                <div>
+                    @if (\Illuminate\Support\Facades\Route::has('logout'))
+                        <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                            @csrf
+                            <button type="submit" class="vt-logout-btn">
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                <span>ログアウト</span>
+                            </button>
+                        </form>
+                    @endif
+
+                    <a href="{{ route('profile.withdraw') }}" class="vt-withdraw-link">
+                        <i class="bi bi-person-x" aria-hidden="true"></i>
+                        <span>退会手続き</span>
+                    </a>
+                </div>
+
             </aside>
 
             {{-- 右メインパネル：上部プロフィールバナー＋お知らせ画面 --}}
