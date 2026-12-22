@@ -114,6 +114,27 @@
             background: rgba(248, 113, 113, 0.12);
         }
 
+        /* 退会ボタン*/
+        .vt-withdraw-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            color: #fca5a5;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 4px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .vt-withdraw-link:hover {
+            background: rgba(248, 113, 113, 0.15);
+            color: #fecaca;
+        }
+
         /* 右メインエリア */
         .vt-main-panel {
             display: flex;
@@ -317,16 +338,24 @@
                     </ul>
                 </div>
 
-                @if (\Illuminate\Support\Facades\Route::has('logout'))
-                    <form method="POST" action="{{ route('logout') }}" class="mt-4">
-                        @csrf
-                        <button type="submit" class="vt-logout-btn">
-                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                            <span>ログアウト</span>
-                        </button>
-                    </form>
-                @endif
+                <div>
+                    @if (\Illuminate\Support\Facades\Route::has('logout'))
+                        <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                            @csrf
+                            <button type="submit" class="vt-logout-btn">
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                <span>ログアウト</span>
+                            </button>
+                        </form>
+                    @endif
+
+                    <a href="{{ route('profile.withdraw') }}" class="vt-withdraw-link">
+                        <i class="bi bi-person-x" aria-hidden="turn"></i>
+                        <span>退会手続き</span>
+                    </a>
+                </div>
             </aside>
+
 
             {{-- メインコンテンツ（ヘッダーバナー + 投稿・フォロワー・フォロー中まで） --}}
             <main class="vt-main-panel" aria-label="マイページ">

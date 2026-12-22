@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WithdrawController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,12 @@ Route::middleware('auth')->group(function () {
 
     Route::controller(NotificationController::class)->group(function () {
         Route::get('/notifications', 'index')->name('notifications.index');
+    });
+
+    // 退会手続き画面の表示/キャンセル復元
+    Route::controller(WithdrawController::class)->group(function () {
+        Route::get('/profile/withdraw', 'show')->name('profile.withdraw');
+        Route::post('/profile/withdraw/cancel', 'cancel')->name('profile.withdraw.cancel');
     });
 });
 
