@@ -757,7 +757,7 @@
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3"
                                             aria-hidden="true"></i></span>
-                                    SCHEDULE
+                                    スケジュール
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>

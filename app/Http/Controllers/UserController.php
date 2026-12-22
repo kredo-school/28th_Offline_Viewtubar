@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CreatorNews;
 use App\Models\CreatorProfile;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,17 @@ class UserController extends Controller
         $isMutualFollow = $authUser ? $authUser->isMutualFollow($user) : false;
         $canChat = $authUser ? $authUser->canChatWith($user) : false;
 
+        $news = CreatorNews::where('user_id', $user->id)
+        ->orderByDesc('published_on')
+        ->orderByDesc('id')
+        ->get()
+        ->map(fn ($row) => [
+            'id' => $row->id,
+            'date' => $row->published_on ? $row->published_on->format('Y-m-d') : '',
+            'text' => $row->body,
+        ])
+        ->all();
+
         // 追加：新着情報（空なら []）
         $creator = (object) [
             'id' => $user->id,
@@ -31,7 +43,7 @@ class UserController extends Controller
             'overview' => (isset($profile->bio) && trim($profile->bio) !== '')
                 ? $profile->bio
                 : ($user->introduction ?? ''),
-            'news' => session()->get("creator_news_{$user->id}", []),
+           'news' => $news,
             'schedule_year' => 2026,
             'schedule_month' => 12,
             'schedule_events' => [],
