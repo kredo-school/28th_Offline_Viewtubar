@@ -529,14 +529,12 @@
                     @endif
 
                     <a href="{{ route('profile.withdraw') }}" class="vt-withdraw-link">
-                        <i class="bi bi-person-x" aria-hidden="turn"></i>
+                        <i class="bi bi-person-x" aria-hidden="true"></i>
                         <span>退会手続き</span>
                     </a>
                 </div>
             </aside>
 
-<<<<<<< HEAD
-=======
             @php
                 $profile = $profile ?? ($user->creatorProfile ?? null);
                 $avatarPath = $profile->avatar ?? null;
@@ -551,7 +549,6 @@
 
                 $displayName = $profile->account_name ?? ($user->name ?? 'VT');
             @endphp
->>>>>>> origin
 
             {{-- メインコンテンツ（ヘッダーバナー + 投稿・フォロワー・フォロー中まで） --}}
             <main class="vt-main-panel" aria-label="マイページ">
