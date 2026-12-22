@@ -28,6 +28,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/creators/{creator}/follow', [CreatorPageController::class, 'follow'])->name('creators.follow');
     Route::delete('/creators/{creator}/follow', [CreatorPageController::class, 'unfollow'])->name('creators.unfollow');
     Route::get('/creators/{creator}/studio', [CreatorPageController::class, 'studio'])->name('creators.studio');
+    // 新着情報・スケジュールのmodal
+    Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
 
     Route::controller(CreatorProfileController::class)->group(function () {
         Route::get('/profile/edit', 'edit')->name('profile.edit');
