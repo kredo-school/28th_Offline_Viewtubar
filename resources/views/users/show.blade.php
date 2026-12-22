@@ -727,9 +727,13 @@
                                 新着情報
                             </h2>
 
-                            @if (!empty($creator->news))
+                            @php
+                                $news = $creator->news ?? session()->get("creator_news_{$user->id}", []);
+                            @endphp
+
+                            @if (!empty($news))
                                 <ul class="vt-news-list">
-                                    @foreach ($creator->news as $item)
+                                    @foreach ($news as $item)
                                         <li>
                                             @if (!empty($item['date']))
                                                 <span class="vt-news-date">{{ $item['date'] }}</span>
