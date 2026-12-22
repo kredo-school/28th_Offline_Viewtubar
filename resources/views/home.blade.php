@@ -158,9 +158,16 @@
         }
         .banner-deco {
             position: absolute;
-            color: rgba(255, 255, 255, 0.35);
+            color: rgba(255, 255, 255, 0.92);
+            /* 内側のハイライト＋下の濃い影＋ふんわり光る影で立体的に */
+            background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 6px 8px rgba(7, 50, 130, 0.35))
+                    drop-shadow(0 -1px 2px rgba(255, 255, 255, 0.7));
             pointer-events: none;
-            z-index: 0;
+            z-index: 3;
             user-select: none;
         }
         /* キラキラ */
@@ -190,10 +197,10 @@
         .glass-card {
             position: relative;
             z-index: 2;
-            background: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.82);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.95);
             border-radius: 20px;
             box-shadow: 0 12px 30px rgba(11, 87, 208, 0.22);
         }
@@ -203,7 +210,7 @@
             border: none;
             color: #fff;
             font-weight: 700;
-            border-radius: 12px;
+            border-radius: 999px;
             padding: 10px 16px;
             box-shadow: 0 4px 12px rgba(29, 124, 242, 0.35);
             transition: transform 0.2s, box-shadow 0.2s;
@@ -219,9 +226,9 @@
             position: relative;
             overflow: hidden;
             background: linear-gradient(135deg, #f0f7ff 0%, #e6f2ff 50%, #eef4ff 100%);
-            border: 1px solid #d9e8ff;
+            border: none;
             border-radius: 20px;
-            box-shadow: 0 6px 20px rgba(13, 110, 253, 0.06);
+            box-shadow: 0 8px 28px rgba(13, 110, 253, 0.05);
         }
         .search-title {
             font-family:'Noto Sans JP',sans-serif;
@@ -495,11 +502,10 @@
                         </a>
                     @endauth
                 @else
-                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" disabled>
+                    <button type="button" class="btn btn-primary  px-4 fw-bold" disabled>
                         {{ $copy['login'] }}
                     </button>
                 @endif
-            </div>
         </div>
     </header>
 
@@ -520,21 +526,19 @@
         <div class="hero-bubble slow" style="width: 42px; height: 42px; bottom: -8px; left: 46%; opacity: 0.3;"></div>
 
         <!-- 飾りアイコン -->
-        <i class="bi bi-stars banner-deco" style="font-size: 2.4rem; top: 10%; left: 2%; transform: rotate(-10deg); opacity: 0.25;"></i>
-        <i class="bi bi-camera-video banner-deco" style="font-size: 2.2rem; bottom: 10%; left: 20%; transform: rotate(12deg); opacity: 0.18;"></i>
+        <i class="bi bi-headphones banner-deco" style="font-size: 3.2rem; top: 16%; right:35%; transform: rotate(-10deg);"></i>
+        <i class="bi bi-controller banner-deco" style="font-size: 3rem; bottom:8%; right: 34%; transform: rotate(12deg);"></i>
         
         <div class="banner-blob-left-top"></div>
         <div class="banner-blob-left-bottom"></div>
         <div class="banner-blob-right"></div>
         <span class="sparkle delay-1" style="top: 18%; left: 4%; font-size: 0.9rem;">✦</span>
-        <span class="sparkle delay-2" style="bottom: 18%; left: 2%; font-size: 0.8rem;">✦</span>        <i class="bi bi-headphones banner-deco" style="font-size: 3.2rem; top: 18%; right: 32%; transform: rotate(-12deg);"></i>
+        <span class="sparkle delay-2" style="bottom: 18%; left: 2%; font-size: 0.8rem;">✦</span>
         
-        <i class="bi bi-controller banner-deco" style="font-size: 3rem; bottom: 10%; right: 29%; transform: rotate(10deg);"></i>
-        <i class="bi bi-music-note-beamed banner-deco" style="font-size: 2.2rem; top: 14%; right: 4%; transform: rotate(15deg);"></i>
-        <i class="bi bi-play-btn banner-deco" style="font-size: 2.2rem; bottom: 12%; right: 4%; transform: rotate(-10deg);"></i>
+        <i class="bi bi-music-note-beamed banner-deco" style="font-size: 2.2rem; top: 12%; right: 2%; transform: rotate(15deg);"></i>
+        <i class="bi bi-play-btn banner-deco" style="font-size: 2.2rem; bottom: 10%; right: 2%; transform: rotate(-10deg);"></i>
         <span class="sparkle" style="top: 22%; left: 58%; font-size: 1.2rem;">✦</span>
         <span class="sparkle delay-1" style="bottom: 24%; left: 62%; font-size: 1.5rem;">✦</span>
-        <span class="sparkle delay-2" style="top: 15%; right: 16%; font-size: 1rem;">✦</span>
 
         <div class="container position-relative" style="z-index: 1;">
             <div class="row align-items-center g-4">
@@ -574,7 +578,7 @@
 
     <main class="container py-4">
         <!-- search area -->
-        <section class="search-area p-4 p-md-5 text-center mb-4">
+        <section class="search-area p-4 text-center mb-4">
             <span class="sparkle" style="top: 18px; left: 26%; color: #38bdf8; font-size: 1.2rem;">✦</span>
             <span class="sparkle delay-1" style="top: 30px; right: 24%; color: #fb923c; font-size: 1.3rem;">✦</span>
             <span class="sparkle delay-2" style="bottom: 22px; left: 20%; color: #a78bfa; font-size: 1rem;">✦</span>
@@ -648,7 +652,7 @@
                 @endphp
                 <div class="col">
                     <article class="card creator-card h-100">
-                        @if ($imagePath && is_file(public_path($imagePath)))
+                        {{-- @if ($imagePath && is_file(public_path($imagePath)))
                             <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}" class="card-img-top object-fit-cover"
                                 style="height: 165px;">
                         @else
@@ -656,7 +660,15 @@
                                 style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);" aria-hidden="true">
                                 <span class="fw-bold fs-5">{{ $categoryLabel }}</span>
                             </div>
-                        @endif
+                        @endif --}}
+
+                        {{-- 優先↓ --}}
+                        {{-- @if ($imageUrl) 
+                            <img src="{{ $imageUrl }}" alt="{{ $creator->account_name }}" class="card-img-top object-fit-cover" style="height: 165px;"> 
+                        
+                        @else <div class="d-grid align-items-center text-center text-white" style="height: 165px; background: linear-gradient(135deg, #60A5FA, #38BDF8);" aria-hidden="true"> <span class="fw-bold fs-5">{{ $categoryLabel }}</span> </div> 
+                        
+                        @endif --}}
 
                         <div class="card-body d-flex flex-column p-3">
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
