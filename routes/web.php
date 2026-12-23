@@ -31,8 +31,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/creators/{creator}/visit', [CreatorPageController::class, 'visit'])->name('creators.visit');
     // 新着情報・スケジュールのmodal
     Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
-    // 新着情報・スケジュールのmodal
-    Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
     Route::patch('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'updateNews'])->name('creators.news.update');
     Route::delete('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'destroyNews'])->name('creators.news.destroy');
 
