@@ -6,8 +6,10 @@ use App\Models\CreatorProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Models\CreatorNews;
 use App\Models\CreatorSchedule;
+
 
 class CreatorPageController extends Controller
 {
@@ -34,7 +36,7 @@ class CreatorPageController extends Controller
             ->orderByDesc('published_on')
             ->orderByDesc('id')
             ->get()
-            ->map(fn ($row) => [
+            ->map(fn($row) => [
                 'id' => $row->id,
                 'date' => $row->published_on ? $row->published_on->format('Y-m-d') : '',
                 'text' => $row->body,
@@ -174,5 +176,29 @@ class CreatorPageController extends Controller
         return redirect()
             ->route('creators.show', $creatorId)
             ->with('status', '新着情報を削除しました。');
+    }
+
+    public function visit(Request $request, int $creator)
+    {
+        $authUser = $request->user();
+
+        if (Schema::hasTable('profile_view_histories') && $authUser && $authUser->id !== $creator) {
+            DB::table('profile_view_histories')->updateOrInsert(
+                [
+                    'user_id' => $authUser->id,
+                    'creator_user_id' => $creator,
+                ],
+                [
+                    'viewed_at' => now(),
+                    'updated_at' => now(),
+                    'created_at' => now(),
+                ]
+            );
+        }
+
+        $profile = CreatorProfile::where('user_id', $creator)->first();
+        $targetUrl = $profile?->website_url ?: url('/creators/' . $creator);
+
+        return redirect()->away($targetUrl);
     }
 }
