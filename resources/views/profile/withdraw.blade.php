@@ -22,6 +22,11 @@
         $xUrl = $profile->x_url ?? 'https://x.com/';
         $instagramUrl = $profile->instagram_url ?? 'https://www.instagram.com/';
         $websiteUrl = $profile->featured_video_url ?? url('/');
+
+        $days = $days ?? 60; //本番は60を1に変えること（withdrow.contllolも同様）
+        $isWithdrawing = $isWithdrawing ?? !is_null($user->withdraw_scheduled_at);
+        $scheduledAt = $scheduledAt ?? ($isWithdrawing ? $user->withdraw_scheduled_at : now()->addDays($days));
+        $remainingDays = $remainingDays ?? max(0, (int) ceil(now()->floatDiffInDays($scheduledAt, false)));
     @endphp
 
     <style>
@@ -130,7 +135,15 @@
             font-size: 0.8rem;
             font-weight: 700;
             padding: 4px 12px;
-            border-radius: 6px
+            border-radius: 6px;
+        }
+
+        /* 退会前のボックス*/
+        .vt-alert-info-box {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 20px 24px;
         }
 
         /*カード共通*/
@@ -152,70 +165,70 @@
     </style>
 
 
-<div class="vt-mypage-wrap">
-    <div class="vt-mypage-shell">
-        {{-- 左ナビゲーション --}}
-        <aside class="vt-left-nav" aria-label="サイドメニュー">
-            <div>
-                <div class="vt-brand-box">
-                    <x-logo :dark="true" size="sm" />
+    <div class="vt-mypage-wrap">
+        <div class="vt-mypage-shell">
+            {{-- 左ナビゲーション --}}
+            <aside class="vt-left-nav" aria-label="サイドメニュー">
+                <div>
+                    <div class="vt-brand-box">
+                        <x-logo :dark="true" size="sm" />
+                    </div>
+
+                    <ul class="vt-nav-list">
+                        <li>
+                            <a href="{{ route('profile.index') }}"
+                                class="vt-nav-link {{ request()->routeIs('profile.index') ? 'is-active' : '' }}">
+                                <i class="bi bi-house-door" aria-hidden="true"></i>
+                                <span>ホーム</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('notifications.index') }}"
+                                class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}">
+                                <i class="bi bi-bell" aria-hidden="true"></i>
+                                <span>お知らせ</span>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="{{ route('messages.index') }}"
+                                class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
+                                <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                                <span>チャット</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
+                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                <span>ウェブサイトを見る</span>
+                            </a>
+                        </li>
+                        {{-- モーダル起動用のボタン --}}
+                        <li>
+                            <a href="{{ route('profile.edit') }}" class="vt-nav-link">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                <span>プロフィール編集</span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
 
-                <ul class="vt-nav-list">
-                    <li>
-                        <a href="{{ route('profile.index') }}"
-                            class="vt-nav-link {{ request()->routeIs('profile.*') ? 'is-active' : '' }}">
-                             <i class="bi bi-house-door" aria-hidden="true"></i>
-                            <span>ホーム</span>
-                        </a>
-                    </li>
-                    
-                    <li>
-                        <a href="{{ route('notifications.index') }}"
-                            class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}">
-                            <i class="bi bi-bell" aria-hidden="true"></i>
-                            <span>お知らせ</span>
-                        </a>
-                    </li>
+                @if (\Illuminate\Support\Facades\Route::has('logout'))
+                    <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                        @csrf
+                        <button type="submit" class="vt-logout-btn">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            <span>ログアウト</span>
+                        </button>
+                    </form>
+                @endif
+            </aside>
 
-                    <li>
-                        <a href="{{ route('messages.index') }}"
-                            class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
-                            <i class="bi bi-chat-dots" aria-hidden="true"></i>
-                            <span>チャット</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
-                            class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
-                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                            <span>ウェブサイトを見る</span>
-                        </a>
-                    </li>                        
-                    {{-- モーダル起動用のボタン --}}
-                    <li>
-                        <a href="{{ route('profile.edit') }}" class="vt-nav-link">
-                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                            <span>プロフィール編集</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            @if (\Illuminate\Support\Facades\Route::has('logout'))
-                <form method="POST" action="{{ route('logout') }}" class="mt-4">
-                    @csrf
-                    <button type="submit" class="vt-logout-btn">
-                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                        <span>ログアウト</span>
-                    </button>
-                </form>
-            @endif
-        </aside>
-
-        {{--右側メインコンテンツ　（退会手続き画面）--}}
-        <main class="vt-main-panel" aria-label="退会手続き">
-             {{-- パンくずリスト＋検索バー --}}
+            {{-- 右側メインコンテンツ　（退会手続き画面） --}}
+            <main class="vt-main-panel" aria-label="退会手続き">
+                {{-- パンくずリスト＋検索バー --}}
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-3 border-bottom">
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0 fw-bold" style="font-size: 0.95rem;">
@@ -226,39 +239,68 @@
                     </nav>
 
                     <form action="#" method="GET" class="position-relative d-none d-md-block" style="width: 240px;">
-                        <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted small"></i>
-                        <input type="text" name="q" class="form-control form-control-sm bg-light border ps-5 rounded-3"
+                        <i
+                            class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted small"></i>
+                        <input type="text" name="q"
+                            class="form-control form-control-sm bg-light border ps-5 rounded-3"
                             placeholder="クリエイター・キーワードを検索..." style="height: 34px;">
                     </form>
                 </div>
 
+                @if (session('status'))
+                    <div class="alert alert-success rounded-3 mb-3 small fw-semibold">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
                 {{-- 戻るボタン --}}
                 <div class="mb-3">
-                    <a href="{{ route('profile.index') }}" class="btn bg-white border btn-sm fw-semibold text-dark px-3 py-2 rounded-3 shadow-sm">
+                    <a href="{{ route('profile.index') }}"
+                        class="btn bg-white border btn-sm fw-semibold text-dark px-3 py-2 rounded-3 shadow-sm">
                         ← マイページトップに戻る
                     </a>
                 </div>
 
                 {{-- 1. 赤い警告バナー --}}
-                <section class="vt-alert-danger-box mb-4">
-                    <div class="d-flex align-items-start gap-3">
-                        <i class="bi bi-clock text-danger fs-5 mt-1"></i>
-                        <div>
-                            <h1 class="h6 fw-bold text-danger mb-2">【退会手続き中】アカウントは30日後に自動消去されます</h1>
-                            <p class="small text-dark mb-3" style="line-height: 1.6;">
-                                現在、退会申請の猶予期間中です。退会手続きを完了してから、データが完全に消去されるまで<strong>あと 30日</strong> です。期間中であればいつでもマイページから退会をキャンセルし、データを復元できます。
-                            </p>
-                            <div class="vt-deadline-badge">
-                                完全消去まで あと 30日（{{ now()->addDays(30)->format('Y年n月j日') }} 自動消去）
+                @if ($isWithdrawing)
+                    <section class="vt-alert-danger-box mb-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <i class="bi bi-clock text-danger fs-5 mt-1"></i>
+                            <div>
+                                <h1 class="h6 fw-bold text-danger mb-2">【退会手続き中】アカウントは{{ $days }}日後に自動消去されます</h1>
+                                <p class="small text-dark mb-3" style="line-height: 1.6;">
+                                    現在、退会申請の猶予期間中です。退会手続きを完了してから、データが完全に消去されるまで<strong>あと {{ $remainingDays }}日</strong>
+                                    です。期間中であればいつでもマイページから退会をキャンセルし、データを復元できます。
+                                </p>
+                                <div class="vt-deadline-badge" id="countdown-box"
+                                    data-target="{{ $scheduledAt->format('Y-m-d\TH:i:s') }}">
+                                    完全消去まで
+                                    <span id="countdown">あと {{ $remainingDays }}日</span>
+                                    （{{ $scheduledAt->format('Y年n月j日 H:i') }} 自動消去）
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </section>
+                    </section>
+                    {{-- 退会前の案内バーナー --}}
+                @else
+                    <section class="vt-alert-info-box mb-4">
+                        <div class="d-flex align-items-start gap-3">
+                            <i class="bi bi-info-circle text-primary fs-5 mt-1"></i>
+                            <div>
+                                <h1 class="h6 fw-bold text-dark mb-2">アカウントの退会手続きについて</h1>
+                                <p class="small text-dark mb-0" style="line-height: 1.6;">
+                                    退会申請を行うと、<strong>{{ $days }}日間の猶予期間</strong>に入ります。猶予期間が過ぎるとすべてのデータが自動的に完全消去されます。期間中であればいつでも復元可能です。
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                @endif
 
                 {{-- 2. アカウント情報＆ルールカード --}}
                 <section class="vt-withdraw-card mb-4">
                     <div class="d-flex align-items-center gap-3 pb-3 mb-3 border-bottom">
-                        <img src="{{ $avatarUrl }}" alt="{{ $displayName }}" class="rounded-circle border" width="52" height="52" style="object-fit: cover;">
+                        <img src="{{ $avatarUrl }}" alt="{{ $displayName }}" class="rounded-circle border"
+                            width="52" height="52" style="object-fit: cover;">
                         <div>
                             <div class="d-flex align-items-center gap-1">
                                 <span class="fw-bold">{{ $displayName }}</span>
@@ -269,7 +311,12 @@
                                 <span class="ms-2">視聴者・クリエイターアカウント</span>
                             </div>
                             <div class="text-muted mt-1" style="font-size: 0.78rem;">
-                                退会ステータス: 猶予期間中（30日後に自動完全消去）
+                                退会ステータス:
+                                @if ($isWithdrawing)
+                                    <span class="text-danger fw-bold">猶予期間中（{{ $days }}日後に自動完全消去）</span>
+                                @else
+                                    <span class="text-success fw-bold">通常利用中</span>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -298,20 +345,36 @@
 
                 {{-- 3. 退会キャンセル・復元ボックス --}}
                 <section class="vt-withdraw-card mb-4">
-                    <h2 class="small fw-bold text-dark mb-1">退会手続きを取り消して、アカウントを元に戻す</h2>
-                    <p class="small text-muted mb-3">
-                        「退会をやめる」ボタンを押すと、いつでも即座にアカウントを通常状態に復元し、これまでのデータをそのまま利用再開できます。
-                    </p>
+                    @if ($isWithdrawing)
+                        <h2 class="small fw-bold text-dark mb-1">退会手続きを取り消して、アカウントを元に戻す</h2>
+                        <p class="small text-muted mb-3">
+                            「退会をやめる」ボタンを押すと、いつでも即座にアカウントを通常状態に復元し、これまでのデータをそのまま利用再開できます。
+                        </p>
 
-                    {{--モーダルを開くボタンに変更--}}
-                    <button type="button"
-                        class="btn btn-primary fw-semibold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2"
-                        style="background-color: #2563eb; border: none;"
-                        data-bs-toggle="modal"
-                        data-bs-target="#cancelWithdrawModal">
-                        <i class="bi bi-arrow-repeat"></i>
-                        <span>退会手続きをキャンセルして復元する</span>
-                    </button>
+                        {{-- モーダルを開くボタンに変更 --}}
+                        <button type="button"
+                            class="btn btn-primary fw-semibold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2"
+                            style="background-color: #2563eb; border: none;" data-bs-toggle="modal"
+                            data-bs-target="#cancelWithdrawModal">
+                            <i class="bi bi-arrow-repeat"></i>
+                            <span>退会手続きをキャンセルして復元する</span>
+                        </button>
+                    @else
+                        {{-- まだ退会していない時（退会を申し込むボタン） --}}
+                        <h2 class="small fw-bold text-dark mb-1">退会手続きを開始する</h2>
+                        <p class="small text-muted mb-3">
+                            下のボタンを押すと退会申請が完了し、{{ $days }}日間の猶予期間に入ります。
+                        </p>
+
+                        <form method="POST" action="{{ route('profile.withdraw.request') }}">
+                            @csrf
+                            <button type="submit"
+                                class="btn btn-danger fw-semibold px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-person-x"></i>
+                                <span>退会を申し込む {{ $days }}日後に消去</span>
+                            </button>
+                        </form>
+                    @endif
                 </section>
 
                 {{-- 4. 削除の影響のお知らせ --}}
@@ -327,8 +390,9 @@
         </div>
     </div>
 
-        {{-- ▼ 退会キャンセル確認モーダル --}}
-    <div class="modal fade" id="cancelWithdrawModal" tabindex="-1" aria-labelledby="cancelWithdrawModalLabel" aria-hidden="true">
+    {{-- ▼ 退会キャンセル確認モーダル --}}
+    <div class="modal fade" id="cancelWithdrawModal" tabindex="-1" aria-labelledby="cancelWithdrawModalLabel"
+        aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-body p-4">
@@ -336,7 +400,8 @@
                     <div class="d-flex justify-content-between align-items-start mb-3">
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-exclamation-circle fs-5" style="color: #d97706;"></i>
-                            <h5 class="modal-title fw-bold mb-0 text-dark" id="cancelWithdrawModalLabel" style="font-size: 1.05rem;">
+                            <h5 class="modal-title fw-bold mb-0 text-dark" id="cancelWithdrawModalLabel"
+                                style="font-size: 1.05rem;">
                                 退会手続きをキャンセルしますか？
                             </h5>
                         </div>
@@ -361,10 +426,8 @@
                             </button>
                         </form>
 
-                        <button type="button"
-                            class="btn bg-white border fw-semibold text-dark px-3 py-2 rounded-3"
-                            data-bs-dismiss="modal"
-                            style="font-size: 0.9rem;">
+                        <button type="button" class="btn bg-white border fw-semibold text-dark px-3 py-2 rounded-3"
+                            data-bs-dismiss="modal" style="font-size: 0.9rem;">
                             閉じる
                         </button>
                     </div>
@@ -372,10 +435,33 @@
             </div>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const box = document.getElementById('countdown-box');
+            const countdownEl = document.getElementById('countdown');
+            if (!box || !countdownEl) return;
+
+            const targetTime = new Date(box.dataset.target).getTime();
+
+            function updateTimer() {
+                const now = new Date().getTime();
+                const diff = targetTime - now;
+
+                if (diff <= 0) {
+                    countdownEl.textContent = "あと 0日 0時間 0分 0秒";
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                countdownEl.textContent = `あと ${days}日 ${hours}時間 ${minutes}分 ${seconds}秒`;
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        });
+    </script>
 @endsection
-
-
-
-
-                
-       

@@ -19,7 +19,7 @@ class CreatorProfileController extends Controller
     public function update(Request $request)
     {
         $validated = $request->validate([
-            'design_theme'         => ['nullable', Rule::in(['sky', 'ocean', 'ice'])],
+            'design_theme'         => ['nullable', Rule::in(['sky', 'ocean', 'brown'])],
             'account_name'         => ['required', 'string', 'max:255'],
             'creator_type'         => [
                 'required',
