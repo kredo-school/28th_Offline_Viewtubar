@@ -75,6 +75,16 @@
             --vt-day-event-bg: #fce7f3;
         }
 
+        .vt-theme-option input[value="brown"]:checked + .vt-theme-box {
+            border-color: #78350f !important;
+            background-color: #fdf8f6 !important;
+            box-shadow: 0 0 0 3px rgba(120, 53, 15, 0.25) !important;
+        }
+
+        .vt-theme-thumb.theme-brown {
+            background: linear-gradient(135deg, #f5ebe0 0%, #e3d5ca 100%);
+        }
+
         .vt-edit-page {
             min-height: 100vh;
             padding: 32px 16px 64px;
@@ -415,7 +425,7 @@
                                 <input type="radio" name="design_theme" value="brown"
                                     {{ $currentTheme === 'browm' ? 'checked' : '' }}>
                                 <div class="vt-theme-box">
-                                    <div class="vt-theme-thumb theme-brown">❄</div>
+                                     <div class="vt-theme-thumb theme-brown">☕</div>
                                     <div class="small fw-bold">ブラウン</div>
                                 </div>
                             </label>

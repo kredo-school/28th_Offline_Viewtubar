@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     // 退会手続き画面の表示/キャンセル復元
     Route::controller(WithdrawController::class)->group(function () {
         Route::get('/profile/withdraw', 'show')->name('profile.withdraw');
+        Route::post('/progile/withdraw', 'requestWithdraw')->name('profile.withdraw.request');
         Route::post('/profile/withdraw/cancel', 'cancel')->name('profile.withdraw.cancel');
     });
 });
