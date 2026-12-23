@@ -76,7 +76,8 @@
             font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Nunito", sans-serif;
             color: #1e293b;
         }
-         /* 光るバブル） */
+
+        /* 光るバブル） */
         .hero-bubble {
             position: absolute;
             border-radius: 50%;
@@ -85,13 +86,22 @@
             z-index: 0;
             animation: floatY 5s ease-in-out infinite;
         }
+
         .hero-bubble.slow {
             animation-duration: 7s;
             animation-delay: 1s;
         }
+
         @keyframes floatY {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
         }
 
         /* 少し大きめのキラキラ */
@@ -105,46 +115,50 @@
         }
 
         /* banner 雲*/
-        .banner-blob-left-top{
-            position:absolute;
-            top:-60px;
-            left:-50px;
-            width:300px;
-            height:200px;
-            background:radial-gradient(circle at 60% 40%,rgba(255,255,255,0.16),rgba(30,64,175,0.25));
-            border-radius:42% 58% 65% 35% / 45% 40% 60% 55%;
-            pointer-events:none;
-            z-index:0;
+        .banner-blob-left-top {
+            position: absolute;
+            top: -60px;
+            left: -50px;
+            width: 300px;
+            height: 200px;
+            background: radial-gradient(circle at 60% 40%, rgba(255, 255, 255, 0.16), rgba(30, 64, 175, 0.25));
+            border-radius: 42% 58% 65% 35% / 45% 40% 60% 55%;
+            pointer-events: none;
+            z-index: 0;
         }
-        .banner-blob-left-bottom{
-            position:absolute;
-            bottom:-70px;
-            left:-20px;
-            width:240px;
-            height:160px;
-            background:rgba(15,23,42,0.12);
-            border-radius:60% 40% 35% 65% / 55% 60% 40% 45%;
-            pointer-events:none;
-            z-index:0;
+
+        .banner-blob-left-bottom {
+            position: absolute;
+            bottom: -70px;
+            left: -20px;
+            width: 240px;
+            height: 160px;
+            background: rgba(15, 23, 42, 0.12);
+            border-radius: 60% 40% 35% 65% / 55% 60% 40% 45%;
+            pointer-events: none;
+            z-index: 0;
 
         }
-        .banner-blob-right{
-            position:absolute;
-            bottom:-90px;
-            right:-40px;
-            width:360px;
-            height:280px;
-            background:rgba(125,211,252,0.22);
+
+        .banner-blob-right {
+            position: absolute;
+            bottom: -90px;
+            right: -40px;
+            width: 360px;
+            height: 280px;
+            background: rgba(125, 211, 252, 0.22);
             border-radius: 50% 50% 30% 70% / 60% 40% 60% 40%;
             pointer-events: none;
             z-index: 0;
         }
+
         .banner {
             position: relative;
             overflow: hidden;
             background: linear-gradient(120deg, #0b57d0 0%, #1d7cf2 50%, #3ec7ff 100%);
             color: #fff;
         }
+
         .banner::before {
             content: "";
             position: absolute;
@@ -156,6 +170,7 @@
             border-radius: 50%;
             pointer-events: none;
         }
+
         .banner-deco {
             position: absolute;
             color: rgba(255, 255, 255, 0.35);
@@ -163,6 +178,7 @@
             z-index: 0;
             user-select: none;
         }
+
         /* キラキラ */
         .sparkle {
             position: absolute;
@@ -171,12 +187,27 @@
             z-index: 0;
             animation: twinkle 2.8s ease-in-out infinite;
         }
-        .sparkle.delay-1 { animation-delay: 0.9s; }
-        .sparkle.delay-2 { animation-delay: 1.8s; }
+
+        .sparkle.delay-1 {
+            animation-delay: 0.9s;
+        }
+
+        .sparkle.delay-2 {
+            animation-delay: 1.8s;
+        }
 
         @keyframes twinkle {
-            0%, 100% { transform: scale(0.85); opacity: 0.5; }
-            50% { transform: scale(1.2); opacity: 1; }
+
+            0%,
+            100% {
+                transform: scale(0.85);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
         }
 
         .banner-badge {
@@ -208,6 +239,7 @@
             box-shadow: 0 4px 12px rgba(29, 124, 242, 0.35);
             transition: transform 0.2s, box-shadow 0.2s;
         }
+
         .btn-banner-cta:hover {
             color: #fff;
             transform: translateY(-2px);
@@ -223,18 +255,21 @@
             border-radius: 20px;
             box-shadow: 0 6px 20px rgba(13, 110, 253, 0.06);
         }
+
         .search-title {
-            font-family:'Noto Sans JP',sans-serif;
-            letter-spacing:0.02em;
-            display:inline-block;
-            font-weight:900;
+            font-family: 'Noto Sans JP', sans-serif;
+            letter-spacing: 0.02em;
+            display: inline-block;
+            font-weight: 900;
         }
-        .search-title-text{
-            background:linear-gradient(90deg, #0ea5e9 0%, #3b82f6 40%, #8b5cf6 72%, #ec4899 100%);
-            background-clip:text;
-            color:transparent;
-            font-weight:900;
+
+        .search-title-text {
+            background: linear-gradient(90deg, #0ea5e9 0%, #3b82f6 40%, #8b5cf6 72%, #ec4899 100%);
+            background-clip: text;
+            color: transparent;
+            font-weight: 900;
         }
+
         .search-bar-glow {
             max-width: 600px;
             margin: 0 auto;
@@ -244,14 +279,17 @@
             background-size: 200% auto;
             box-shadow: 0 6px 18px rgba(56, 189, 248, 0.2);
         }
+
         .search-bar-inner {
             background: #fff;
             border-radius: 10px;
             padding: 4px 6px 4px 16px;
         }
+
         .search-bar-inner input:focus {
             box-shadow: none;
         }
+
         .btn-search-grad {
             background: linear-gradient(90deg, #1d7cf2, #36a3ff);
             border: none;
@@ -260,6 +298,7 @@
             border-radius: 8px;
             padding: 6px 22px;
         }
+
         .btn-search-grad:hover {
             color: #fff;
             opacity: 0.92;
@@ -273,16 +312,19 @@
             font-weight: 700;
             transition: all 0.15s ease;
         }
+
         .category-pill.active-pill {
             background: linear-gradient(90deg, #0d6efd, #2b8dff);
             color: #fff;
             box-shadow: 0 4px 10px rgba(13, 110, 253, 0.28);
         }
+
         .category-pill.inactive-pill {
             background: #fff;
             color: #334155;
             border: 1px solid #dbe4f0;
         }
+
         .category-pill.inactive-pill:hover {
             border-color: #93c5fd;
             color: #0d6efd;
@@ -297,10 +339,12 @@
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
+
         .creator-card:hover {
             transform: translateY(-4px);
             box-shadow: 0 12px 26px rgba(13, 110, 253, 0.12);
         }
+
         .badge-category {
             background-color: #e8f2ff;
             color: #1668e3;
@@ -309,6 +353,7 @@
             padding: 5px 12px;
             font-size: 0.78rem;
         }
+
         .btn-visit-site {
             background-color: #f3f7ff;
             color: #1e293b;
@@ -318,83 +363,102 @@
             font-size: 0.9rem;
             transition: all 0.15s ease;
         }
+
         .btn-visit-site:hover {
             background-color: #e0edff;
             color: #0d6efd;
             border-color: #b8d4ff;
         }
-        
+
         /* dark-mode */
-                /* ドロップダウンメニューの中もダークモードにする  */
+        /* ドロップダウンメニューの中もダークモードにする  */
         body.dark-mode header .dropdown-menu {
             background-color: #1e293b !important;
             border: 1px solid #334155 !important;
         }
+
         body.dark-mode header .dropdown-item {
             color: #f8fafc !important;
         }
+
         body.dark-mode header .dropdown-item:hover {
             background-color: #334155 !important;
         }
+
         body.dark-mode header .dropdown-item.active {
             background-color: #0d6efd !important;
             color: #ffffff !important;
         }
-        body.dark-mode{
-            background-color:#0b1120;
-            color:#e2e8f0;
+
+        body.dark-mode {
+            background-color: #0b1120;
+            color: #e2e8f0;
         }
-        body.dark-mode header{
-            background-color:#0f172a !important;
-            border-bottom-color:#1e293b !important;
+
+        body.dark-mode header {
+            background-color: #0f172a !important;
+            border-bottom-color: #1e293b !important;
         }
-        body.dark-mode .banner{
-            background:linear-gradient(120deg,#071e46 0%,#0d367a 50%, #114b8c 100%);
+
+        body.dark-mode .banner {
+            background: linear-gradient(120deg, #071e46 0%, #0d367a 50%, #114b8c 100%);
         }
-        body.dark-mode .glass-card{
-            background:rgba(15,23,42,0.72);
-            border-color:rgba(148,163,184,0.35);
-            color:#f1f5f9;
+
+        body.dark-mode .glass-card {
+            background: rgba(15, 23, 42, 0.72);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #f1f5f9;
         }
-        body.dark-mode .glass-card p{
-            color:#e2e8f0 !important;
+
+        body.dark-mode .glass-card p {
+            color: #e2e8f0 !important;
         }
-        body.dark-mode .search-bar-inner{
-            background:#0f172a;
+
+        body.dark-mode .search-bar-inner {
+            background: #0f172a;
         }
+
         body.dark-mode .search-bar-inner input {
-    color: #f8fafc;
+            color: #f8fafc;
         }
+
         body.dark-mode .search-bar-inner input::placeholder {
             color: #94a3b8;
         }
+
         body.dark-mode .category-pill.inactive-pill {
             background: #1e293b;
             color: #e2e8f0;
             border-color: #334155;
         }
+
         body.dark-mode .creator-card {
             background: #1e293b;
             color: #f1f5f9;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
+
         body.dark-mode .creator-card .text-secondary {
             color: #94a3b8 !important;
         }
+
         body.dark-mode .badge-category {
             background-color: #0f172a;
             color: #60a5fa;
         }
+
         body.dark-mode .btn-visit-site {
             background-color: #0f172a;
             color: #f1f5f9;
             border-color: #334155;
         }
+
         body.dark-mode .btn-visit-site:hover {
             background-color: #1d4ed8;
             border-color: #3b82f6;
             color: #fff;
         }
+
         /* ヘッダーの「ViewTubar」の文字を白くする */
         body.dark-mode header a,
         body.dark-mode header .text-dark,
@@ -428,7 +492,8 @@
             <x-logo />
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <!-- change dark mode -->
-                <button type="button" id="darkModeToggle" class="btn btn-light border rounded-pill px-3 d-inline-flex aligin-items-center"aria-label="change dark mode">
+                <button type="button" id="darkModeToggle"
+                    class="btn btn-light border rounded-pill px-3 d-inline-flex aligin-items-center"aria-label="change dark mode">
                     <i class="bi bi-moon-stars-fill text-primary" id="darkModeIcon"></i>
                 </button>
                 <div class="dropdown">
@@ -439,32 +504,33 @@
                         <span class="small fw-bold">{{ $language === 'en' ? 'English' : '日本語' }}</span>
                     </button>
                     <script>
-                    const darkModeToggle = document.getElementById('darkModeToggle');
-                    const darkModeIcon = document.getElementById('darkModeIcon');
+                        const darkModeToggle = document.getElementById('darkModeToggle');
+                        const darkModeIcon = document.getElementById('darkModeIcon');
 
-                    // 前回の設定を反映
-                    if (localStorage.getItem('viewtubar-dark') === 'on') {
-                        document.body.classList.add('dark-mode');
-                        darkModeIcon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
-                        darkModeIcon.classList.replace('text-primary', 'text-warning');
-                    }
-
-                    // ボタンをクリックしたときの切り替え
-                    darkModeToggle.addEventListener('click', () => {
-                        const isDark = document.body.classList.toggle('dark-mode');
-                        localStorage.setItem('viewtubar-dark', isDark ? 'on' : 'off');
-
-                        if (isDark) {
+                        // 前回の設定を反映
+                        if (localStorage.getItem('viewtubar-dark') === 'on') {
+                            document.body.classList.add('dark-mode');
                             darkModeIcon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
                             darkModeIcon.classList.replace('text-primary', 'text-warning');
-                        } else {
-                            darkModeIcon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
-                            darkModeIcon.classList.replace('text-warning', 'text-primary');
                         }
-                    });
-                </script>
 
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="languageDropdownButton">
+                        // ボタンをクリックしたときの切り替え
+                        darkModeToggle.addEventListener('click', () => {
+                            const isDark = document.body.classList.toggle('dark-mode');
+                            localStorage.setItem('viewtubar-dark', isDark ? 'on' : 'off');
+
+                            if (isDark) {
+                                darkModeIcon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
+                                darkModeIcon.classList.replace('text-primary', 'text-warning');
+                            } else {
+                                darkModeIcon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
+                                darkModeIcon.classList.replace('text-warning', 'text-primary');
+                            }
+                        });
+                    </script>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0"
+                        aria-labelledby="languageDropdownButton">
                         <li>
                             <a href="{{ request()->fullUrlWithQuery(['lang' => 'ja']) }}" lang="ja"
                                 class="dropdown-item {{ $language === 'ja' ? 'active' : '' }}"
@@ -489,8 +555,7 @@
                             {{ $language === 'en' ? 'My Profile' : 'マイページ' }}
                         </a>
                     @else
-                        <a href="{{ route('login') }}"
-                            class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        <a href="{{ route('login') }}" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
                             {{ $copy['login'] }}
                         </a>
                     @endauth
@@ -505,7 +570,7 @@
 
     <!-- banner -->
     <section class="banner py-5" aria-label="{{ $copy['intro'] }}">
-                
+
         <!-- キラキラ＆バブル -->
         <span class="sparkle-lg" style="top: 14%; left: 6%; font-size: 1.4rem;">✦</span>
         <span class="sparkle delay-1" style="top: 28%; left: 16%; font-size: 0.9rem;">✦</span>
@@ -520,18 +585,25 @@
         <div class="hero-bubble slow" style="width: 42px; height: 42px; bottom: -8px; left: 46%; opacity: 0.3;"></div>
 
         <!-- 飾りアイコン -->
-        <i class="bi bi-stars banner-deco" style="font-size: 2.4rem; top: 10%; left: 2%; transform: rotate(-10deg); opacity: 0.25;"></i>
-        <i class="bi bi-camera-video banner-deco" style="font-size: 2.2rem; bottom: 10%; left: 20%; transform: rotate(12deg); opacity: 0.18;"></i>
-        
+        <i class="bi bi-stars banner-deco"
+            style="font-size: 2.4rem; top: 10%; left: 2%; transform: rotate(-10deg); opacity: 0.25;"></i>
+        <i class="bi bi-camera-video banner-deco"
+            style="font-size: 2.2rem; bottom: 10%; left: 20%; transform: rotate(12deg); opacity: 0.18;"></i>
+
         <div class="banner-blob-left-top"></div>
         <div class="banner-blob-left-bottom"></div>
         <div class="banner-blob-right"></div>
         <span class="sparkle delay-1" style="top: 18%; left: 4%; font-size: 0.9rem;">✦</span>
-        <span class="sparkle delay-2" style="bottom: 18%; left: 2%; font-size: 0.8rem;">✦</span>        <i class="bi bi-headphones banner-deco" style="font-size: 3.2rem; top: 18%; right: 32%; transform: rotate(-12deg);"></i>
-        
-        <i class="bi bi-controller banner-deco" style="font-size: 3rem; bottom: 10%; right: 29%; transform: rotate(10deg);"></i>
-        <i class="bi bi-music-note-beamed banner-deco" style="font-size: 2.2rem; top: 14%; right: 4%; transform: rotate(15deg);"></i>
-        <i class="bi bi-play-btn banner-deco" style="font-size: 2.2rem; bottom: 12%; right: 4%; transform: rotate(-10deg);"></i>
+        <span class="sparkle delay-2" style="bottom: 18%; left: 2%; font-size: 0.8rem;">✦</span> <i
+            class="bi bi-headphones banner-deco"
+            style="font-size: 3.2rem; top: 18%; right: 32%; transform: rotate(-12deg);"></i>
+
+        <i class="bi bi-controller banner-deco"
+            style="font-size: 3rem; bottom: 10%; right: 29%; transform: rotate(10deg);"></i>
+        <i class="bi bi-music-note-beamed banner-deco"
+            style="font-size: 2.2rem; top: 14%; right: 4%; transform: rotate(15deg);"></i>
+        <i class="bi bi-play-btn banner-deco"
+            style="font-size: 2.2rem; bottom: 12%; right: 4%; transform: rotate(-10deg);"></i>
         <span class="sparkle" style="top: 22%; left: 58%; font-size: 1.2rem;">✦</span>
         <span class="sparkle delay-1" style="bottom: 24%; left: 62%; font-size: 1.5rem;">✦</span>
         <span class="sparkle delay-2" style="top: 15%; right: 16%; font-size: 1rem;">✦</span>
@@ -582,13 +654,14 @@
 
             <h2 class="search-title h3 mb-1">
                 <span class="me-1">✨</span>
-                <span class="search-title-text">{{$copy['search_title']}}</span>
+                <span class="search-title-text">{{ $copy['search_title'] }}</span>
                 <span class="ms-1">✨</span>
             </h2>
             <p class="text-black fw-bold small mb-3">{{ $copy['search_text'] }}</p>
 
             <div class="search-bar-glow">
-                <form action="{{ url()->current() }}" method="GET" class="search-bar-inner d-flex align-items-center">
+                <form action="{{ url()->current() }}" method="GET"
+                    class="search-bar-inner d-flex align-items-center">
                     <i class="bi bi-search text-secondary me-2"></i>
                     <input type="search" name="keyword" value="{{ request('keyword') }}"
                         class="form-control border-0 bg-transparent" aria-label="{{ $copy['keyword'] }}"
@@ -610,7 +683,8 @@
             @foreach ($categoryItems as $category)
                 @php
                     $categoryKey = $category->slug ?? $category->id;
-                    $categoryLabel = $language === 'en' && !empty($category->name_en) ? $category->name_en : $category->name;
+                    $categoryLabel =
+                        $language === 'en' && !empty($category->name_en) ? $category->name_en : $category->name;
                     $isSelected = (string) $selectedCategory === (string) $categoryKey;
                 @endphp
                 <a href="{{ request()->fullUrlWithQuery(['category' => $categoryKey]) }}"
@@ -627,34 +701,37 @@
             @foreach ($creatorItems as $creator)
                 @php
                     $categoryId = is_array($creator)
-                        ? ($creator['category_id'] ?? ($creator['category']['id'] ?? null))
-                        : ($creator->category_id ?? ($creator->category->id ?? null));
+                        ? $creator['category_id'] ?? ($creator['category']['id'] ?? null)
+                        : $creator->category_id ?? ($creator->category->id ?? null);
 
                     $matchedCategory = collect($categoryItems)->first(function ($cat) use ($categoryId) {
-                        $catId = is_array($cat) ? ($cat['id'] ?? null) : ($cat->id ?? null);
+                        $catId = is_array($cat) ? $cat['id'] ?? null : $cat->id ?? null;
                         return (string) $catId === (string) $categoryId;
                     });
 
-                    $catName = is_array($matchedCategory) ? ($matchedCategory['name'] ?? null) : ($matchedCategory->name ?? null);
-                    $catNameEn = is_array($matchedCategory) ? ($matchedCategory['name_en'] ?? null) : ($matchedCategory->name_en ?? null);
+                    $catName = is_array($matchedCategory)
+                        ? $matchedCategory['name'] ?? null
+                        : $matchedCategory->name ?? null;
+                    $catNameEn = is_array($matchedCategory)
+                        ? $matchedCategory['name_en'] ?? null
+                        : $matchedCategory->name_en ?? null;
                     $categoryLabel = $matchedCategory
-                        ? ($language === 'en' && !empty($catNameEn) ? $catNameEn : ($catName ?? '未分類'))
-                        : ($copy['uncategorized'] ?? '未分類');
+                        ? ($language === 'en' && !empty($catNameEn)
+                            ? $catNameEn
+                            : $catName ?? '未分類')
+                        : $copy['uncategorized'] ?? '未分類';
 
-                    $imageName = is_array($creator)
-                        ? ($creator['image'] ?? ($creator['avatar'] ?? null))
-                        : ($creator->image ?? ($creator->avatar ?? null));
-                    $imagePath = !empty($imageName) ? 'images/' . ltrim($imageName, '/') : null;
+                    $imageUrl = !empty($creator->hero_image) ? asset('storage/' . $creator->hero_image) : null;
                 @endphp
                 <div class="col">
                     <article class="card creator-card h-100">
                         @if ($imagePath && is_file(public_path($imagePath)))
-                            <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}" class="card-img-top object-fit-cover"
-                                style="height: 165px;">
+                            <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}"
+                                class="card-img-top object-fit-cover" style="height: 165px;">
                         @else
                             <div class="d-grid align-items-center text-center text-white"
-                                style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);" aria-hidden="true">
-                                <span class="fw-bold fs-5">{{ $categoryLabel }}</span>
+                                style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);"
+                                aria-hidden="true">
                             </div>
                         @endif
 
