@@ -565,7 +565,6 @@
                         <div class="min-w-0">
                             <div class="d-flex align-items-center gap-2">
                                 <h1 class="vt-display-name mb-0">{{ $displayName }}</h1>
-                                <i class="bi bi-patch-check-fill text-primary" aria-hidden="true"></i>
                             </div>
                             <div class="vt-handle">{{ $handle }}</div>
                             <p class="vt-bio-text">{{ $bio }}</p>

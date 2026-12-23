@@ -711,8 +711,36 @@
                     <span class="vt-section-badge"><i class="bi bi-card-text" aria-hidden="true"></i></span>
                     プロフィール（概要欄）
                 </h2>
-                <p class="mb-0 fs-6" style="white-space: pre-line; line-height: 2px; min-height: 120px;">
-                    {{ $creator->overview }}</p>
+
+                <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap; min-width: 0;">
+                    @if (!empty($creator->profile_image))
+                        <div
+                            style="width: clamp(76px, 18vw, 112px); aspect-ratio: 1 / 1; border-radius: 999px; padding: 4px; background: linear-gradient(135deg, #fff, #fff); flex-shrink: 0;">
+                            <img src="{{ $creator->profile_image }}" alt="{{ $creator->account_name }}"
+                                style="width: 100%; height: 100%; border-radius: 999px; object-fit: cover; object-position: top; background: #fff; display: block;">
+                        </div>
+                    @endif
+
+                    <div style="min-width: 0; flex: 1 1 240px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 2px; flex-wrap: wrap;">
+                            <span
+                                style="font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 800; color: #0f172a; line-height: 1.25; overflow-wrap: anywhere;">
+                                {{ $creator->account_name }}
+                            </span>
+                        </div>
+
+                        @if (!empty($creator->handle))
+                            <div style="font-size: 0.92rem; color: #64748b; margin-bottom: 10px; overflow-wrap: anywhere;">
+                                {{ $creator->handle }}
+                            </div>
+                        @endif
+
+                        <p
+                            style="margin: 0; font-size: 0.95rem; color: #1e293b; white-space: pre-line; line-height: 1.65; overflow-wrap: anywhere;">
+                            {{ $creator->overview }}
+                        </p>
+                    </div>
+                </div>
             </section>
 
             {{-- 3. 新着情報と SCHEDULE を横並び --}}
