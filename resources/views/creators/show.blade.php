@@ -118,7 +118,7 @@
             --vt-day-event-bg: rgba(56, 189, 248, 0.2);
         }
 
-        /* 3. アイスホワイト（ice） */
+        /* 3.ブラウン（brown） */
         .creator-detail-page[data-theme="ice"] {
             background: linear-gradient(135deg, #fce7f3 0%, #fdf6f0 45%, #ffedd5 100%);
             --vt-card-bg: #fffcf9;
@@ -508,7 +508,7 @@
             color: #ffffff;
             border: 2px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
-            ccursor: pointer;
+            cursor: pointer;
             transition: transform 0.2s ease, filter 0.2s ease;
         }
 
@@ -524,10 +524,6 @@
         .vt-follow-btn.is-unfollow {
             background: linear-gradient(135deg, #fb7185, #e11d48);
         }
-
-        
-
-        
 
         @media (max-width: 576px) {
             .vt-hero-actions {
@@ -604,18 +600,33 @@
                     プロフィール（概要欄）
                 </h2>
 
-                <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4">
-                    {{-- -画像があるときだけ表示（なくてもレイアウトは壊れない） --}}
+                <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap; min-width: 0;">
                     @if (!empty($creator->profile_image))
-                        <img src="{{ $creator->profile_image }}" alt="{{ $creator->account_name }}"
-                            class="rounded-circle object-fit-cover flex-shrink-0 border border-2"
-                            style="width: 96px; height:96px; border-color: var(--vt-blue) !important;">
+                        <div
+                            style="width: clamp(76px, 18vw, 112px); aspect-ratio: 1 / 1; border-radius: 999px; padding: 4px; background: linear-gradient(135deg, #fff, #fff); flex-shrink: 0;">
+                            <img src="{{ $creator->profile_image }}" alt="{{ $creator->account_name }}"
+                                style="width: 100%; height: 100%; border-radius: 999px; object-fit: cover; object-position: top; background: #fff; display: block;">
+                        </div>
                     @endif
 
-                    <div class="flex-grow-1">
-                        <h3 class="h5 fw-bold mb-2">{{ $creator->account_name }}</h3>
-                        <p class="mb-0 fs-6" style="white-space: pre-line; line-height: 2; min-height: 120px;">
-                            {{ $creator->overview }}</p>
+                    <div style="min-width: 0; flex: 1 1 240px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 2px; flex-wrap: wrap;">
+                            <span
+                                style="font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 800; color: #0f172a; line-height: 1.25; overflow-wrap: anywhere;">
+                                {{ $creator->account_name }}
+                            </span>
+                        </div>
+
+                        @if (!empty($creator->handle))
+                            <div style="font-size: 0.92rem; color: #64748b; margin-bottom: 10px; overflow-wrap: anywhere;">
+                                {{ $creator->handle }}
+                            </div>
+                        @endif
+
+                        <p
+                            style="margin: 0; font-size: 0.95rem; color: #1e293b; white-space: pre-line; line-height: 1.65; overflow-wrap: anywhere;">
+                            {{ $creator->overview }}
+                        </p>
                     </div>
                 </div>
             </section>
@@ -624,26 +635,57 @@
             <section id="schedule-news-section" class="mb-4" aria-label="新着情報とスケジュール">
                 <div class="row g-4">
                     {{-- 左：新着情報（箇条書き） --}}
-                    <div class="col-lg-6">
-                        <div class="vt-section-card p-4 h-100">
+                    <div class="col-lg-6 d-flex flex-column">
+                        @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                    data-bs-toggle="modal" data-bs-target="#addNewsModal">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>追加
+                                </button>
+                            </div>
+                        @endif
+
+                        <div class="vt-section-card p-4 flex-grow-1 mb-0">
                             <h2 class="vt-section-title">
                                 <span class="vt-section-badge"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
                                 新着情報
                             </h2>
 
                             @if (!empty($creator->news))
-                                <ul class="vt-news-list">
-                                    @foreach ($creator->news as $item)
-                                        <li>
-                                            @if (!empty($item['date']))
-                                                <span class="vt-news-date">{{ $item['date'] }}</span>
+                                <ul class="vt-news-list mb-0">
+                                    @foreach ($creator->news as $index => $item)
+                                        <li class="d-flex align-items-center justify-content-between gap-2">
+                                            <div>
+                                                @if (!empty($item['date']))
+                                                    <span class="vt-news-date">{{ $item['date'] }}</span>
+                                                @endif
+                                                <span>{{ $item['text'] ?? $item }}</span>
+                                            </div>
+
+                                            @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editNewsModal-{{ $item['id'] }}">
+                                                        編集
+                                                    </button>
+
+                                                    <form method="POST"
+                                                        action="{{ route('creators.news.destroy', [$creator->id, $item['id']]) }}"
+                                                        onsubmit="return confirm('この新着情報を削除しますか？');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            削除
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             @endif
-                                            <span>{{ $item['text'] ?? $item }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
                             @else
-                                <ul class="vt-news-list">
+                                <ul class="vt-news-list mb-0">
                                     <li class="text-secondary">現在、新着情報はありません。</li>
                                 </ul>
                             @endif
@@ -651,15 +693,26 @@
                     </div>
 
                     {{-- 右：SCHEDULE（カレンダー） --}}
-                    <div class="col-lg-6">
-                        <div class="vt-section-card p-4 h-100">
+                    <div class="col-lg-6 d-flex flex-column">
+                        @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                    data-bs-toggle="modal" data-bs-target="#addScheduleModal">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>追加・変更
+                                </button>
+                            </div>
+                        @endif
+
+                        <div class="vt-section-card p-4 flex-grow-1 mb-0">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
-                                    SCHEDULE
+                                    スケジュール
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>
+
+                            {{-- ここから下はそのまま --}}
 
                             <div class="vt-calendar-grid" role="table"
                                 aria-label="{{ $year }}年{{ $month }}月のスケジュール">
@@ -795,4 +848,74 @@
             });
         });
     </script>
+    {{-- 新着情報 追加モーダル --}}
+    <div class="modal fade" id="addNewsModal" tabindex="-1" aria-labelledby="addNewsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('creators.news.store', $creator->id) }}">
+                    @csrf
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addNewsModalLabel">新着情報を追加</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="newsDate" class="form-label">日付</label>
+                            <input type="date" id="newsDate" name="date" class="form-control"
+                                value="{{ old('date', now()->format('Y-m-d')) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="newsText" class="form-label">内容</label>
+                            <textarea id="newsText" name="text" rows="3" class="form-control" required
+                                placeholder="例：新しい配信スケジュールを公開しました">{{ old('text') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">保存する</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    {{-- 編集modal --}}
+    @if (!empty($creator->news) && auth()->check() && (int) auth()->id() === (int) $creator->id)
+        @foreach ($creator->news as $index => $item)
+            <div class="modal fade" id="editNewsModal-{{ $item['id'] }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" method="POST"
+                        action="{{ route('creators.news.update', [$creator->id, $item['id']]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="modal-header">
+                            <h5 class="modal-title">新着情報を編集</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">日付</label>
+                                <input type="date" name="date" class="form-control"
+                                    value="{{ $item['date'] ?? '' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">内容</label>
+                                <textarea name="text" rows="3" class="form-control" required>{{ $item['text'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">キャンセル</button>
+                            <button type="submit" class="btn btn-primary">更新</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endforeach
+    @endif
+
 @endsection

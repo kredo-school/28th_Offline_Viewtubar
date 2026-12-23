@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\CreatorProfile;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\CreatorNews;
+use App\Models\CreatorSchedule;
 
 class CreatorPageController extends Controller
 {
@@ -26,6 +29,17 @@ class CreatorPageController extends Controller
                 ->exists();
         }
 
+        // news and schedule
+        $news = CreatorNews::where('user_id', $id)
+            ->orderByDesc('published_on')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'date' => $row->published_on ? $row->published_on->format('Y-m-d') : '',
+                'text' => $row->body,
+            ])
+            ->all();
 
         $creator = (object) [
             'id' => $id,
@@ -36,21 +50,18 @@ class CreatorPageController extends Controller
             'hero_image' => !empty($profile->hero_image)
                 ? asset('storage/' . $profile->hero_image)
                 : null,
-            'overview' => $profile->bio
-                ?? 'ゲーム実況や企画動画を中心に活動するクリエイター／チームの概要欄です。個人ごとの紹介ではなく、チャンネル全体の活動方針や配信スタイル、コラボやお問い合わせの案内をまとめています。',
-            'news' => [
-                ['date' => '2026.12.10', 'text' => '新作コラボ企画動画を公開しました！'],
-                ['date' => '2026.12.03', 'text' => '12月の配信スケジュールを更新しました。'],
-                ['date' => '2026.11.25', 'text' => 'オリジナルグッズの予約受付を開始しました。'],
-            ],
+            // ★ ここに追加（avatar を profile_image として渡す）
+            'profile_image' => !empty($profile->avatar)
+                ? asset('storage/' . $profile->avatar)
+                : null,
+            'overview' => (isset($profile->bio) && trim($profile->bio) !== '')
+                ? $profile->bio
+                : '',
+            'news' => $news,
+
             'schedule_year' => 2026,
             'schedule_month' => 12,
-            'schedule_events' => [
-                7  => '配信',
-                12 => '動画',
-                19 => 'コラボ',
-                25 => '特別企画',
-            ],
+            'schedule_events' => [],
             'videos' => [
                 [
                     'title' => '【マイクラ】みんなで魔王を倒せ！【日常組】',
@@ -58,9 +69,8 @@ class CreatorPageController extends Controller
                     'thumbnail' => 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg',
                 ],
                 [
-                    'title' => '【マインクラフト】リアクションとってはいけない日常劇場【日常組】',
-                    'url' => $profile->featured_video_url_2 ?? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                    'thumbnail' => 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+                    'title' => 'Mr. John',
+                    'url' => $profile->featured_video_url_2 ?? 'https://youtube.com/shorts/KbufNlR_tro',
                 ],
                 [
                     'title' => '【陶芸?】巨匠(?)による名作まとめ',
@@ -81,6 +91,7 @@ class CreatorPageController extends Controller
             'isFollowing' => $isFollowing,
         ]);
     }
+
 
     // フォロー登録処理 
     public function follow($id)
@@ -107,5 +118,58 @@ class CreatorPageController extends Controller
             ->delete();
 
         return back();
+    }
+
+    // 新着情報の追加処理
+    public function storeNews(Request $request, $creatorId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $validated = $request->validate([
+            'date' => ['nullable', 'date'],
+            'text' => ['required', 'string', 'max:500'],
+        ]);
+
+        CreatorNews::create([
+            'user_id' => (int) $creatorId,
+            'published_on' => $validated['date'] ?? now()->format('Y-m-d'),
+            'body' => $validated['text'],
+        ]);
+
+        return redirect()
+            ->route('creators.show', $creatorId)
+            ->with('status', '新着情報を追加しました。');
+    }
+    // 新着情報の更新処理
+    public function updateNews(Request $request, $creatorId, $newsId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $validated = $request->validate([
+            'date' => ['nullable', 'date'],
+            'text' => ['required', 'string', 'max:500'],
+        ]);
+
+        $item = CreatorNews::where('user_id', (int) $creatorId)->findOrFail($newsId);
+        $item->update([
+            'published_on' => $validated['date'] ?? $item->published_on,
+            'body' => $validated['text'],
+        ]);
+
+        return redirect()
+            ->route('creators.show', $creatorId)
+            ->with('status', '新着情報を更新しました。');
+    }
+
+    public function destroyNews($creatorId, $newsId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $item = CreatorNews::where('user_id', (int) $creatorId)->findOrFail($newsId);
+        $item->delete();
+
+        return redirect()
+            ->route('creators.show', $creatorId)
+            ->with('status', '新着情報を削除しました。');
     }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WithdrawController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/creators/{creator}/follow', [CreatorPageController::class, 'follow'])->name('creators.follow');
     Route::delete('/creators/{creator}/follow', [CreatorPageController::class, 'unfollow'])->name('creators.unfollow');
     Route::get('/creators/{creator}/studio', [CreatorPageController::class, 'studio'])->name('creators.studio');
+    // 新着情報・スケジュールのmodal
+    Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
+    // 新着情報・スケジュールのmodal
+    Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
+    Route::patch('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'updateNews'])->name('creators.news.update');
+    Route::delete('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'destroyNews'])->name('creators.news.destroy');
 
     Route::controller(CreatorProfileController::class)->group(function () {
         Route::get('/profile/edit', 'edit')->name('profile.edit');
@@ -46,6 +53,13 @@ Route::middleware('auth')->group(function () {
 
     Route::controller(NotificationController::class)->group(function () {
         Route::get('/notifications', 'index')->name('notifications.index');
+    });
+
+    // 退会手続き画面の表示/キャンセル復元
+    Route::controller(WithdrawController::class)->group(function () {
+        Route::get('/profile/withdraw', 'show')->name('profile.withdraw');
+        Route::post('/progile/withdraw', 'requestWithdraw')->name('profile.withdraw.request');
+        Route::post('/profile/withdraw/cancel', 'cancel')->name('profile.withdraw.cancel');
     });
 });
 

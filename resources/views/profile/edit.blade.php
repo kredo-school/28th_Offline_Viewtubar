@@ -58,23 +58,31 @@
             --vt-shadow: 0 18px 40px rgba(2, 6, 23, 0.55);
         }
 
-        /* 3. アイスホワイト（ice） */
-        .vt-theme-scope[data-theme="ice"] {
-            --vt-page-bg: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #ffffff 100%);
-            --vt-card-bg: #ffffff;
-            --vt-border: #bfdbfe;
-            --vt-card-border: #dbeafe;
-            --vt-text: #0f172a;
-            --vt-muted: #64748b;
-            --vt-label: #1d4ed8;
-            --vt-surface: #ffffff;
-            --vt-soft-bg: #eff6ff;
-            --vt-soft-hover: #dbeafe;
-            --vt-input-bg: #ffffff;
-            --vt-focus-ring: rgba(37, 99, 235, 0.18);
-            --vt-banner-bg: linear-gradient(120deg, #2563eb 0%, #38bdf8 100%);
-            --vt-btn-bg: linear-gradient(90deg, #2563eb, #0284c7);
-            --vt-shadow: 0 14px 32px rgba(37, 99, 235, 0.08);
+        /* 3. ブラウン（brown） */
+        .vt-theme-scope[data-theme="brown"] {
+            background: linear-gradient(135deg, #fce7f3 0%, #fdf6f0 45%, #ffedd5 100%);
+            --vt-card-bg: #fffcf9;
+            --vt-hero-bg: linear-gradient(135deg, #fbcfe8 0%, #fed7aa 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #fce7f3, #ffedd5);
+            --vt-blue: #ec4899;
+            --vt-blue-dark: #db2777;
+            --vt-blue-soft: #fce7f3;
+            --vt-border: #f9a8d4;
+            --vt-ink: #5c4033;
+            --vt-muted: #8c6d5e;
+            --vt-day-bg: #fffaf5;
+            --vt-day-empty-bg: #fdf2f8;
+            --vt-day-event-bg: #fce7f3;
+        }
+
+        .vt-theme-option input[value="brown"]:checked + .vt-theme-box {
+            border-color: #78350f !important;
+            background-color: #fdf8f6 !important;
+            box-shadow: 0 0 0 3px rgba(120, 53, 15, 0.25) !important;
+        }
+
+        .vt-theme-thumb.theme-brown {
+            background: linear-gradient(135deg, #f5ebe0 0%, #e3d5ca 100%);
         }
 
         .vt-edit-page {
@@ -338,7 +346,7 @@
 
     @php
         $currentTheme = old('design_theme', $profile->design_theme ?? 'sky');
-        if (!in_array($currentTheme, ['sky', 'ocean', 'ice'], true)) {
+        if (!in_array($currentTheme, ['sky', 'ocean', 'brown'], true)) {
             $currentTheme = 'sky';
         }
 
@@ -414,11 +422,11 @@
                                 </div>
                             </label>
                             <label class="vt-theme-option">
-                                <input type="radio" name="design_theme" value="ice"
-                                    {{ $currentTheme === 'ice' ? 'checked' : '' }}>
+                                <input type="radio" name="design_theme" value="brown"
+                                    {{ $currentTheme === 'browm' ? 'checked' : '' }}>
                                 <div class="vt-theme-box">
-                                    <div class="vt-theme-thumb theme-ice">❄</div>
-                                    <div class="small fw-bold">アイスホワイト</div>
+                                     <div class="vt-theme-thumb theme-brown">☕</div>
+                                    <div class="small fw-bold">ブラウン</div>
                                 </div>
                             </label>
                         </div>

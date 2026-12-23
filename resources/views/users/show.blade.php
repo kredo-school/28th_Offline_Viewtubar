@@ -156,8 +156,8 @@
             --vt-day-event-bg: rgba(56, 189, 248, 0.2);
         }
 
-        /* 3. アイスホワイト（ice） */
-        body[data-theme="ice"] {
+        /* 3. ブラウン（brown） */
+        body[data-theme="brown"] {
             background: linear-gradient(135deg, #fce7f3 0%, #fdf6f0 45%, #ffedd5 100%);
             --vt-card-bg: #fffcf9;
             --vt-hero-bg: linear-gradient(135deg, #fbcfe8 0%, #fed7aa 100%);
@@ -727,9 +727,13 @@
                                 新着情報
                             </h2>
 
-                            @if (!empty($creator->news))
+                            @php
+                                $news = $creator->news ?? session()->get("creator_news_{$user->id}", []);
+                            @endphp
+
+                            @if (!empty($news))
                                 <ul class="vt-news-list">
-                                    @foreach ($creator->news as $item)
+                                    @foreach ($news as $item)
                                         <li>
                                             @if (!empty($item['date']))
                                                 <span class="vt-news-date">{{ $item['date'] }}</span>
@@ -753,7 +757,7 @@
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3"
                                             aria-hidden="true"></i></span>
-                                    SCHEDULE
+                                    スケジュール
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>
