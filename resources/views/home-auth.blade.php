@@ -875,7 +875,7 @@
 
                     <div class="container position-relative" style="z-index: 1;">
                         <div class="row align-items-center g-4">
-                            <div class="col-lg-10">
+                            <div class="col-lg-8">
                                 <span class="badge rounded-pill banner-badge mb-3 px-3 py-2" lang="en">FIND YOUR
                                     PEOPLE</span>
                                 <h1 class="h1 fw-bold mb-3"
@@ -886,29 +886,6 @@
                                     {{ $copy['intro_text'] }}
                                 </p>
                             </div>
-
-                            {{-- 新規登録ボタン --}}
-                            {{-- <div class="col-lg-4">
-                    <div class="glass-card p-4 text-dark">
-                        <p class="fw-bold mb-1 fs-6">{{ $copy['creator_title'] }}</p>
-                        <p class="small mb-3" style="color: #1e293b;">
-                            {{ $copy['template_text'] }}
-                        </p>
-
-                        @if (\Illuminate\Support\Facades\Route::has('register'))
-                            <a href="{{ route('register') }}"
-                                class="btn btn-banner-cta w-100 d-flex justify-content-between align-items-center">
-                                <span>{{ $copy['create_site'] }}</span>
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        @else
-                            <button type="button" class="btn btn-banner-cta w-100" disabled>
-                                {{ $copy['create_site'] }}
-                            </button>
-                        @endif
-                    </div>
-                </div> --}}
-
                         </div>
                     </div>
                 </section>
@@ -1018,12 +995,10 @@
                                             </h3>
                                             <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
                                         </div>
-
                                         @if (!empty($creator->bio))
                                             <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
                                         @endif
-
-                                        <a href="{{ route('users.show', $creator->user_id ?? ($creator->id ?? 1)) }}"
+                                        <a href="{{ route('creators.visit', $creator->user_id ?? ($creator->id ?? 1)) }}"
                                             class="btn btn-visit-site w-100 mt-auto d-flex justify-content-between align-items-center px-3 py-2">
                                             <span>{{ $copy['view_profile'] }}</span>
                                             <i class="bi bi-arrow-right text-primary"></i>

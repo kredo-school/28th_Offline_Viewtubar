@@ -318,9 +318,9 @@
 
         .vt-section-title {
             /* font-size: 1rem;
-                        font-weight: 800;
-                        color: #0f172a;
-                        margin-bottom: 10px; */
+                                font-weight: 800;
+                                color: #0f172a;
+                                margin-bottom: 10px; */
             font-size: 1rem;
             /* フォロー状況・閲覧履歴と同じサイズ */
             font-weight: 800;
@@ -625,9 +625,15 @@
                                 <div class="vt-history-card h-100 d-flex flex-column justify-content-between">
                                     <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
                                         <div class="d-flex align-items-center gap-2 min-w-0">
-                                            <span class="vt-mini-avatar">
-                                                <i class="bi bi-controller" aria-hidden="true"></i>
-                                            </span>
+                                            @if (!empty($creator['avatar']))
+                                                <img src="{{ $creator['avatar'] }}" alt="{{ $creator['name'] }}"
+                                                    class="vt-mini-avatar object-fit-cover rounded-circle" width="40"
+                                                    height="40">
+                                            @else
+                                                <span class="vt-mini-avatar">
+                                                    <i class="bi bi-controller" aria-hidden="true"></i>
+                                                </span>
+                                            @endif
                                             <div class="min-w-0">
                                                 <div class="fw-bold text-dark text-truncate">{{ $creator['name'] }}</div>
                                                 <span
@@ -636,7 +642,9 @@
                                                 </span>
                                             </div>
                                         </div>
-                                        <small class="text-muted flex-shrink-0">{{ $creator['time'] }}</small>
+                                        <small class="text-muted text-nowrap flex-shrink-0" style="font-size: 0.78rem;">
+                                            {{ $creator['time'] }}
+                                        </small>
                                     </div>
                                     <a href="{{ $creator['url'] }}" class="vt-site-link">
                                         専用サイトを見る →
