@@ -178,7 +178,7 @@ class CreatorPageController extends Controller
             ->with('status', '新着情報を削除しました。');
     }
 
-    public function visit(Request $request, int $creator)
+public function visit(Request $request, int $creator)
     {
         $authUser = $request->user();
 
