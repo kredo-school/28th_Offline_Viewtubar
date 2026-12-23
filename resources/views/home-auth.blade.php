@@ -961,7 +961,7 @@
                                             </h3>
                                             <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
                                         </div>
-
+                                        
                                         @if (!empty($creator->bio))
                                             <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
                                         @endif
