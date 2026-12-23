@@ -816,7 +816,7 @@
 
                     <div class="container position-relative" style="z-index: 1;">
                         <div class="row align-items-center g-4">
-                            <div class="col-lg-8">
+                            <div class="col-lg-10">
                                 <span class="badge rounded-pill banner-badge mb-3 px-3 py-2" lang="en">FIND YOUR
                                     PEOPLE</span>
                                 <h1 class="h1 fw-bold mb-3"
@@ -961,7 +961,7 @@
                                             </h3>
                                             <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
                                         </div>
-                                        
+
                                         @if (!empty($creator->bio))
                                             <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
                                         @endif
