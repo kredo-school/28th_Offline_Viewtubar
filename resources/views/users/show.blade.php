@@ -727,9 +727,13 @@
                                 新着情報
                             </h2>
 
-                            @if (!empty($creator->news))
+                            @php
+                                $news = $creator->news ?? session()->get("creator_news_{$user->id}", []);
+                            @endphp
+
+                            @if (!empty($news))
                                 <ul class="vt-news-list">
-                                    @foreach ($creator->news as $item)
+                                    @foreach ($news as $item)
                                         <li>
                                             @if (!empty($item['date']))
                                                 <span class="vt-news-date">{{ $item['date'] }}</span>
@@ -753,7 +757,7 @@
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3"
                                             aria-hidden="true"></i></span>
-                                    SCHEDULE
+                                    スケジュール
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>

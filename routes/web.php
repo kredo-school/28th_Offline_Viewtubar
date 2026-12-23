@@ -30,6 +30,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/creators/{creator}/studio', [CreatorPageController::class, 'studio'])->name('creators.studio');
     // 新着情報・スケジュールのmodal
     Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
+    // 新着情報・スケジュールのmodal
+    Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
+    Route::patch('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'updateNews'])->name('creators.news.update');
+    Route::delete('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'destroyNews'])->name('creators.news.destroy');
 
     Route::controller(CreatorProfileController::class)->group(function () {
         Route::get('/profile/edit', 'edit')->name('profile.edit');

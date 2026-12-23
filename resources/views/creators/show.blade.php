@@ -508,7 +508,7 @@
             color: #ffffff;
             border: 2px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
-            ccursor: pointer;
+            cursor: pointer;
             transition: transform 0.2s ease, filter 0.2s ease;
         }
 
@@ -524,13 +524,6 @@
         .vt-follow-btn.is-unfollow {
             background: linear-gradient(135deg, #fb7185, #e11d48);
         }
-
-
-
-<<<<<<< HEAD
-
-=======
->>>>>>> origin
 
         @media (max-width: 576px) {
             .vt-hero-actions {
@@ -660,12 +653,34 @@
 
                             @if (!empty($creator->news))
                                 <ul class="vt-news-list mb-0">
-                                    @foreach ($creator->news as $item)
-                                        <li>
-                                            @if (!empty($item['date']))
-                                                <span class="vt-news-date">{{ $item['date'] }}</span>
+                                    @foreach ($creator->news as $index => $item)
+                                        <li class="d-flex align-items-center justify-content-between gap-2">
+                                            <div>
+                                                @if (!empty($item['date']))
+                                                    <span class="vt-news-date">{{ $item['date'] }}</span>
+                                                @endif
+                                                <span>{{ $item['text'] ?? $item }}</span>
+                                            </div>
+
+                                            @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editNewsModal-{{ $item['id'] }}">
+                                                        編集
+                                                    </button>
+
+                                                    <form method="POST"
+                                                        action="{{ route('creators.news.destroy', [$creator->id, $item['id']]) }}"
+                                                        onsubmit="return confirm('この新着情報を削除しますか？');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            削除
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             @endif
-                                            <span>{{ $item['text'] ?? $item }}</span>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -692,7 +707,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
-                                    SCHEDULE
+                                    スケジュール
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>
@@ -867,5 +882,40 @@
             </div>
         </div>
     </div>
+    
+    {{-- 編集modal --}}
+    @if (!empty($creator->news) && auth()->check() && (int) auth()->id() === (int) $creator->id)
+        @foreach ($creator->news as $index => $item)
+            <div class="modal fade" id="editNewsModal-{{ $item['id'] }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" method="POST"
+                        action="{{ route('creators.news.update', [$creator->id, $item['id']]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="modal-header">
+                            <h5 class="modal-title">新着情報を編集</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">日付</label>
+                                <input type="date" name="date" class="form-control"
+                                    value="{{ $item['date'] ?? '' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">内容</label>
+                                <textarea name="text" rows="3" class="form-control" required>{{ $item['text'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">キャンセル</button>
+                            <button type="submit" class="btn btn-primary">更新</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endforeach
+    @endif
 
 @endsection

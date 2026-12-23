@@ -6,6 +6,8 @@ use App\Models\CreatorProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\CreatorNews;
+use App\Models\CreatorSchedule;
 
 class CreatorPageController extends Controller
 {
@@ -27,6 +29,17 @@ class CreatorPageController extends Controller
                 ->exists();
         }
 
+        // news and schedule
+        $news = CreatorNews::where('user_id', $id)
+            ->orderByDesc('published_on')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn ($row) => [
+                'id' => $row->id,
+                'date' => $row->published_on ? $row->published_on->format('Y-m-d') : '',
+                'text' => $row->body,
+            ])
+            ->all();
 
         $creator = (object) [
             'id' => $id,
@@ -44,7 +57,7 @@ class CreatorPageController extends Controller
             'overview' => (isset($profile->bio) && trim($profile->bio) !== '')
                 ? $profile->bio
                 : '',
-            'news' => session()->get("creator_news_{$id}", []),
+            'news' => $news,
 
             'schedule_year' => 2026,
             'schedule_month' => 12,
@@ -117,15 +130,46 @@ class CreatorPageController extends Controller
             'text' => ['required', 'string', 'max:500'],
         ]);
 
-        $news = session()->get("creator_news_{$creatorId}", []);
-        array_unshift($news, [
-            'date' => $validated['date'] ?? now()->format('Y-m-d'),
-            'text' => $validated['text'],
+        CreatorNews::create([
+            'user_id' => (int) $creatorId,
+            'published_on' => $validated['date'] ?? now()->format('Y-m-d'),
+            'body' => $validated['text'],
         ]);
-        session()->put("creator_news_{$creatorId}", $news);
 
         return redirect()
             ->route('creators.show', $creatorId)
             ->with('status', '新着情報を追加しました。');
+    }
+    // 新着情報の更新処理
+    public function updateNews(Request $request, $creatorId, $newsId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $validated = $request->validate([
+            'date' => ['nullable', 'date'],
+            'text' => ['required', 'string', 'max:500'],
+        ]);
+
+        $item = CreatorNews::where('user_id', (int) $creatorId)->findOrFail($newsId);
+        $item->update([
+            'published_on' => $validated['date'] ?? $item->published_on,
+            'body' => $validated['text'],
+        ]);
+
+        return redirect()
+            ->route('creators.show', $creatorId)
+            ->with('status', '新着情報を更新しました。');
+    }
+
+    public function destroyNews($creatorId, $newsId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $item = CreatorNews::where('user_id', (int) $creatorId)->findOrFail($newsId);
+        $item->delete();
+
+        return redirect()
+            ->route('creators.show', $creatorId)
+            ->with('status', '新着情報を削除しました。');
     }
 }
