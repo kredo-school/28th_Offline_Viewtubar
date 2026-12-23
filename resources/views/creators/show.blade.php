@@ -1,645 +1,921 @@
 @extends('layouts.app')
 
 @section('content')
-@php
-    // コントローラーから $creator が渡されていなくても表示確認できるサンプルデータ
-    $creator = $creator ?? (object) [
-        'id' => 1,
-        'account_name' => 'ピクセルクラブ',
-        'category_name' => 'ゲーム',
-        'design_theme' => 'sky',
-        'catchphrase' => '好きが、つながる。次の企画が、生まれる。',
-        'hero_image' => null,
-        'overview' => 'ゲーム実況や企画動画を中心に活動するクリエイター／チームの概要欄です。個人ごとの紹介ではなく、チャンネル全体の活動方針や配信スタイル、コラボやお問い合わせの案内をまとめています。',
-        'news' => [
-            ['date' => '2026.12.10', 'text' => '新作コラボ企画動画を公開しました！'],
-            ['date' => '2026.12.03', 'text' => '12月の配信スケジュールを更新しました。'],
-            ['date' => '2026.11.25', 'text' => 'オリジナルグッズの予約受付を開始しました。'],
-        ],
-        'schedule_year' => 2026,
-        'schedule_month' => 12,
-        'schedule_events' => [
-            7  => '配信',
-            12 => '動画',
-            19 => 'コラボ',
-            25 => '特別企画',
-        ],
-        'videos' => [
-            [
-                'title' => '【マイクラ】みんなで魔王を倒せ！【日常組】',
-                'url' => 'https://www.youtube.com/watch?v=O6hT_KCkz60',
-                'thumbnail' => 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg',
-            ],
-            [
-                'title' => '【マインクラフト】リアクションとってはいけない日常劇場【日常組】',
-                'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                'thumbnail' => 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
-            ],
-            [
-                'title' => '【陶芸?】巨匠(?)による名作まとめ',
-                'url' => 'https://www.youtube.com/watch?v=9bZkp7q19f0',
-                'thumbnail' => 'https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg',
-            ],
-        ],
-        'youtube_url' => 'https://www.youtube.com/',
-        'x_url' => 'https://x.com/',
-        'instagram_url' => 'https://www.instagram.com/',
-    ];
+    @php
+        // コントローラーから $creator が渡されていなくても表示確認できるサンプルデータ
+        $creator =
+            $creator ??
+            (object) [
+                'id' => 1,
+                'account_name' => 'ピクセルクラブ',
+                'category_name' => 'ゲーム',
+                'design_theme' => 'sky',
+                'catchphrase' => '好きが、つながる。次の企画が、生まれる。',
+                'hero_image' => null,
+                'overview' =>
+                    'ゲーム実況や企画動画を中心に活動するクリエイター／チームの概要欄です。個人ごとの紹介ではなく、チャンネル全体の活動方針や配信スタイル、コラボやお問い合わせの案内をまとめています。',
+                'news' => [
+                    ['date' => '2026.12.10', 'text' => '新作コラボ企画動画を公開しました！'],
+                    ['date' => '2026.12.03', 'text' => '12月の配信スケジュールを更新しました。'],
+                    ['date' => '2026.11.25', 'text' => 'オリジナルグッズの予約受付を開始しました。'],
+                ],
+                'schedule_year' => 2026,
+                'schedule_month' => 12,
+                'schedule_events' => [
+                    7 => '配信',
+                    12 => '動画',
+                    19 => 'コラボ',
+                    25 => '特別企画',
+                ],
+                'videos' => [
+                    [
+                        'title' => '【マイクラ】みんなで魔王を倒せ！【日常組】',
+                        'url' => 'https://www.youtube.com/watch?v=O6hT_KCkz60',
+                        'thumbnail' => 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg',
+                    ],
+                    [
+                        'title' => '【マインクラフト】リアクションとってはいけない日常劇場【日常組】',
+                        'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                        'thumbnail' => 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg',
+                    ],
+                    [
+                        'title' => '【陶芸?】巨匠(?)による名作まとめ',
+                        'url' => 'https://www.youtube.com/watch?v=9bZkp7q19f0',
+                        'thumbnail' => 'https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg',
+                    ],
+                ],
+                'youtube_url' => 'https://www.youtube.com/',
+                'x_url' => 'https://x.com/',
+                'instagram_url' => 'https://www.instagram.com/',
+            ];
 
-    $theme = $creator->design_theme ?? ($profile->design_theme ?? 'sky');
-    if (!in_array($theme, ['sky', 'ocean', 'ice'], true)) {
-        $theme = 'sky';
-    }
+        $theme = $creator->design_theme ?? ($profile->design_theme ?? 'sky');
+        if (!in_array($theme, ['sky', 'ocean', 'ice'], true)) {
+            $theme = 'sky';
+        }
 
-    $year = $creator->schedule_year ?? now()->year;
-    $month = $creator->schedule_month ?? now()->month;
-    $firstDayOfWeek = (int) \Carbon\Carbon::create($year, $month, 1)->dayOfWeek;
-    $daysInMonth = \Carbon\Carbon::create($year, $month, 1)->daysInMonth;
-    $events = $creator->schedule_events ?? [];
-    $videos = $creator->videos ?? [];
-@endphp
+        $year = $creator->schedule_year ?? now()->year;
+        $month = $creator->schedule_month ?? now()->month;
+        $firstDayOfWeek = (int) \Carbon\Carbon::create($year, $month, 1)->dayOfWeek;
+        $daysInMonth = \Carbon\Carbon::create($year, $month, 1)->daysInMonth;
+        $events = $creator->schedule_events ?? [];
+        $videos = $creator->videos ?? [];
+    @endphp
 
-<style>
-    .creator-detail-page {
-        --vt-page-bg: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 55%, #eff6ff 100%);
-        --vt-card-bg: #ffffff;
-        --vt-hero-bg: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
-        --vt-hero-media-bg: linear-gradient(135deg, #dbeafe, #bae6fd);
-        --vt-blue: #0d6efd;
-        --vt-blue-dark: #0052cc;
-        --vt-blue-soft: #eef5ff;
-        --vt-border: #dbeafe;
-        --vt-ink: #0f172a;
-        --vt-muted: #475569;
-        --vt-day-bg: #ffffff;
-        --vt-day-empty-bg: #f8fafc;
-        --vt-day-event-bg: #eff6ff;
-        min-height: 100vh;
-        background: var(--vt-page-bg);
-        color: var(--vt-ink);
-        transition: background 0.25s ease, color 0.25s ease;
-    }
+    <style>
+        .creator-detail-page {
+            --vt-page-bg: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 55%, #eff6ff 100%);
+            --vt-card-bg: #ffffff;
+            --vt-hero-bg: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #dbeafe, #bae6fd);
+            --vt-blue: #0d6efd;
+            --vt-blue-dark: #0052cc;
+            --vt-blue-soft: #eef5ff;
+            --vt-border: #dbeafe;
+            --vt-ink: #0f172a;
+            --vt-muted: #475569;
+            --vt-day-bg: #ffffff;
+            --vt-day-empty-bg: #f8fafc;
+            --vt-day-event-bg: #eff6ff;
+            min-height: 100vh;
+            background: var(--vt-page-bg);
+            color: var(--vt-ink);
+            transition: background 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
 
-    /* 1. スカイブルー（sky） */
-    .creator-detail-page[data-theme="sky"] {
-        --vt-page-bg: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 55%, #eff6ff 100%);
-        --vt-card-bg: rgba(255, 255, 255, 0.94);
-        --vt-hero-bg: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
-        --vt-hero-media-bg: linear-gradient(135deg, #dbeafe, #bae6fd);
-        --vt-blue: #0284c7;
-        --vt-blue-dark: #0369a1;
-        --vt-blue-soft: #e0f2fe;
-        --vt-border: #bae6fd;
-        --vt-ink: #0f172a;
-        --vt-muted: #475569;
-        --vt-day-bg: #ffffff;
-        --vt-day-empty-bg: #f8fafc;
-        --vt-day-event-bg: #e0f2fe;
-    }
+        /* 1. スカイブルー（sky） */
+        .creator-detail-page[data-theme="sky"] {
+            --vt-page-bg: linear-gradient(160deg, #e0f2fe 0%, #dbeafe 55%, #eff6ff 100%);
+            --vt-card-bg: rgba(255, 255, 255, 0.94);
+            --vt-hero-bg: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 55%, #ffffff 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #dbeafe, #bae6fd);
+            --vt-blue: #0284c7;
+            --vt-blue-dark: #0369a1;
+            --vt-blue-soft: #e0f2fe;
+            --vt-border: #bae6fd;
+            --vt-ink: #0f172a;
+            --vt-muted: #475569;
+            --vt-day-bg: #ffffff;
+            --vt-day-empty-bg: #f8fafc;
+            --vt-day-event-bg: #e0f2fe;
+        }
 
-    /* 2. ディープネオン（ocean） */
-    .creator-detail-page[data-theme="ocean"] {
-        --vt-page-bg: linear-gradient(160deg, #020617 0%, #0f172a 55%, #172554 100%);
-        --vt-card-bg: rgba(15, 23, 42, 0.94);
-        --vt-hero-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-        --vt-hero-media-bg: linear-gradient(135deg, #020617, #1d4ed8);
-        --vt-blue: #38bdf8;
-        --vt-blue-dark: #7dd3fc;
-        --vt-blue-soft: rgba(56, 189, 248, 0.16);
-        --vt-border: #1e3a8a;
-        --vt-ink: #f8fafc;
-        --vt-muted: #94a3b8;
-        --vt-day-bg: #0f172a;
-        --vt-day-empty-bg: #020617;
-        --vt-day-event-bg: rgba(56, 189, 248, 0.2);
-    }
+        /* 2. ディープネオン（ocean） */
+        .creator-detail-page[data-theme="ocean"] {
+            --vt-page-bg: linear-gradient(160deg, #020617 0%, #0f172a 55%, #172554 100%);
+            --vt-card-bg: rgba(15, 23, 42, 0.94);
+            --vt-hero-bg: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #020617, #1d4ed8);
+            --vt-blue: #38bdf8;
+            --vt-blue-dark: #7dd3fc;
+            --vt-blue-soft: rgba(56, 189, 248, 0.16);
+            --vt-border: #1e3a8a;
+            --vt-ink: #f8fafc;
+            --vt-muted: #94a3b8;
+            --vt-day-bg: #0f172a;
+            --vt-day-empty-bg: #020617;
+            --vt-day-event-bg: rgba(56, 189, 248, 0.2);
+        }
 
-    /* 3. アイスホワイト（ice） */
-    .creator-detail-page[data-theme="ice"] {
-        --vt-page-bg: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #ffffff 100%);
-        --vt-card-bg: #ffffff;
-        --vt-hero-bg: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-        --vt-hero-media-bg: linear-gradient(135deg, #eff6ff, #dbeafe);
-        --vt-blue: #1d4ed8;
-        --vt-blue-dark: #1e40af;
-        --vt-blue-soft: #eff6ff;
-        --vt-border: #bfdbfe;
-        --vt-ink: #0f172a;
-        --vt-muted: #64748b;
-        --vt-day-bg: #ffffff;
-        --vt-day-empty-bg: #f8fafc;
-        --vt-day-event-bg: #eff6ff;
-    }
+        /* 3.ブラウン（brown） */
+        .creator-detail-page[data-theme="ice"] {
+            background: linear-gradient(135deg, #fce7f3 0%, #fdf6f0 45%, #ffedd5 100%);
+            --vt-card-bg: #fffcf9;
+            --vt-hero-bg: linear-gradient(135deg, #fbcfe8 0%, #fed7aa 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #fce7f3, #ffedd5);
+            --vt-blue: #ec4899;
+            --vt-blue-dark: #db2777;
+            --vt-blue-soft: #fce7f3;
+            --vt-border: #f9a8d4;
+            --vt-ink: #5c4033;
+            --vt-muted: #8c6d5e;
+            --vt-day-bg: #fffaf5;
+            --vt-day-empty-bg: #fdf2f8;
+            --vt-day-event-bg: #fce7f3;
+        }
 
-    .creator-detail-page .text-secondary {
-        color: var(--vt-muted) !important;
-    }
+        .creator-detail-page[data-theme="ice"] .vt-section-card,
+        .creator-detail-page[data-theme="ice"] .vt-hero-box {
+            border-radius: 28px;
+            border-width: 2px;
+            box-shadow: 0 10px 25px rgba(244, 144, 182, 0.14);
+        }
 
-    .vt-section-card {
-        background: var(--vt-card-bg);
-        border: 1.5px solid var(--vt-border);
-        border-radius: 20px;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-        transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
+        .creator-detail-page .text-secondary {
+            color: var(--vt-muted) !important;
+        }
 
-    /* 1. メイン画面（ヒーロー） */
-    .vt-hero-box {
-        background: var(--vt-hero-bg);
-        border: 2px solid var(--vt-border);
-        border-radius: 24px;
-        overflow: hidden;
-        box-shadow: 0 12px 28px rgba(13, 110, 253, 0.08);
-    }
+        .vt-section-card {
+            background-color: var(--vt-card-bg);
+            border: 2px solid var(--vt-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
 
-    .vt-hero-media {
-        min-height: 360px;
-        max-height: 520px;
-        background: var(--vt-hero-media-bg);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        overflow: hidden;
-    }
 
-    .vt-hero-media img {
-        width: 100%;
-        height: 100%;
-        max-height: 360px;
-        object-fit: cover;
-    }
 
-    .vt-section-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 1rem;
-        color: var(--vt-ink);
-    }
+        /* 1. メイン画面（ヒーロー） */
+        .vt-hero-box {
+            background: var(--vt-hero-bg);
+            border: 2px solid var(--vt-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(13, 110, 253, 0.08);
+        }
 
-    .vt-section-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
-        background-color: var(--vt-blue-soft);
-        color: var(--vt-blue);
-        font-size: 1rem;
-    }
+        .vt-hero-media {
+            min-height: 360px;
+            max-height: 520px;
+            background: var(--vt-hero-media-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
 
-    /* 3. 新着情報（箇条書き） */
-    .vt-news-list {
-        list-style: disc;
-        padding-left: 1.25rem;
-        margin-bottom: 0;
-    }
+        .vt-hero-media img {
+            width: 100%;
+            height: 100%;
+            max-height: 360px;
+            object-fit: cover;
+        }
 
-    .vt-news-list li {
-        padding: 0.55rem 0;
-        border-bottom: 1px dashed var(--vt-border);
-        line-height: 1.6;
-    }
+        .vt-section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+            color: var(--vt-ink);
+        }
 
-    .vt-news-list li:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
+        .vt-section-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background-color: var(--vt-blue-soft);
+            color: var(--vt-blue);
+            font-size: 1rem;
+        }
 
-    .vt-news-date {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: var(--vt-blue);
-        margin-right: 6px;
-    }
+        /* 3. 新着情報（箇条書き） */
+        .vt-news-list {
+            list-style: disc;
+            padding-left: 1.25rem;
+            margin-bottom: 0;
+        }
 
-    /* 3. SCHEDULE（カレンダー） */
-    .vt-calendar-grid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 6px;
-        text-align: center;
-    }
+        .vt-news-list li {
+            padding: 0.55rem 0;
+            border-bottom: 1px dashed var(--vt-border);
+            line-height: 1.6;
+        }
 
-    .vt-calendar-dow {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--vt-muted);
-        padding: 4px 0;
-    }
+        .vt-news-list li:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
 
-    .vt-calendar-dow.is-sun { color: #dc2626; }
-    .vt-calendar-dow.is-sat { color: #2563eb; }
+        .vt-news-date {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--vt-blue);
+            margin-right: 6px;
+        }
 
-    .vt-calendar-day {
-        min-height: 52px;
-        border: 1px solid var(--vt-border);
-        border-radius: 10px;
-        padding: 4px;
-        background-color: var(--vt-day-bg);
-        color: var(--vt-ink);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-start;
-        font-size: 0.85rem;
-    }
+        /* 3. SCHEDULE（カレンダー） */
+        .vt-calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
 
-    .vt-calendar-day.is-empty {
-        background-color: var(--vt-day-empty-bg);
-        border-style: dashed;
-        border-color: var(--vt-border);
-    }
+        .vt-calendar-dow {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--vt-muted);
+            padding: 4px 0;
+        }
 
-    .vt-calendar-day.has-event {
-        background-color: var(--vt-day-event-bg);
-        border-color: var(--vt-blue);
-        font-weight: 700;
-    }
+        .vt-calendar-dow.is-sun {
+            color: #dc2626;
+        }
 
-    .vt-event-tag {
-        margin-top: 2px;
-        font-size: 0.65rem;
-        line-height: 1.2;
-        padding: 2px 5px;
-        border-radius: 999px;
-        background-color: var(--vt-blue);
-        color: #ffffff;
-        max-width: 100%;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+        .vt-calendar-dow.is-sat {
+            color: #2563eb;
+        }
 
-    /* 4. VIDEO カルーセル（中央に1枚ずつ表示） */
-    .video-section {
-        padding: 40px 0;
-        overflow: hidden;
-    }
+        .vt-calendar-day {
+            min-height: 52px;
+            border: 1px solid var(--vt-border);
+            border-radius: 10px;
+            padding: 4px;
+            background-color: var(--vt-day-bg);
+            color: var(--vt-ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            font-size: 0.85rem;
+        }
 
-    .video-heading {
-        text-align: center;
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        margin-bottom: 24px;
-        color: var(--vt-ink);
-    }
+        .vt-calendar-day.is-empty {
+            background-color: var(--vt-day-empty-bg);
+            border-style: dashed;
+            border-color: var(--vt-border);
+        }
 
-    .video-heading span {
-        display: block;
-        font-size: 12px;
-        font-weight: 600;
-        margin-top: 4px;
-        color: var(--vt-muted);
-    }
+        .vt-calendar-day.has-event {
+            background-color: var(--vt-day-event-bg);
+            border-color: var(--vt-blue);
+            font-weight: 700;
+        }
 
-    .carousel-wrapper {
-        position: relative;
-        max-width: 1100px;
-        margin: 0 auto;
-    }
+        .vt-event-tag {
+            margin-top: 2px;
+            font-size: 0.65rem;
+            line-height: 1.2;
+            padding: 2px 5px;
+            border-radius: 999px;
+            background-color: var(--vt-blue);
+            color: #ffffff;
+            max-width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-    .carousel-track {
-        display: flex;
-        gap: 24px;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scroll-behavior: smooth;
-        padding: 8px 22%;
-        scrollbar-width: none;
-    }
+        /* 4. VIDEO カルーセル（中央に1枚ずつ表示） */
+        .video-section {
+            padding: 40px 0;
+            overflow: hidden;
+        }
 
-    .carousel-track::-webkit-scrollbar {
-        display: none;
-    }
+        .video-heading {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            margin-bottom: 16px;
+            color: var(--vt-ink);
+        }
 
-    .carousel-card {
-        flex: 0 0 100%;
-        scroll-snap-align: center;
-        color: var(--vt-ink);
-        display: block;
-        user-select: none;
-    }
+        .video-heading span {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+            color: var(--vt-muted);
+        }
 
-    .thumb-box {
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-        border-radius: 6px;
-        background: #1a2234;
-        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
-    }
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
 
-    .thumb-box img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    .video-title {
-        margin-top: 14px;
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1.5;
-        text-align: center;
-        color: var(--vt-ink);
-    }
-
-    .carousel-btn {
-        position: absolute;
-        top: calc(50% - 26px);
-        transform: translateY(-50%);
-        z-index: 10;
-        width: 44px;
-        height: 44px;
-        border: none;
-        background: rgba(255, 255, 255, 0.9);
-        border-radius: 999px;
-        color: #111;
-        font-size: 30px;
-        line-height: 1;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
-        opacity: 0.9;
-        transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .carousel-btn:hover {
-        opacity: 1;
-    }
-
-    .carousel-btn.prev {
-        left: calc(22% - 22px);
-    }
-
-    .carousel-btn.next {
-        right: calc(22% - 22px);
-    }
-
-    @media (max-width: 767px) {
         .carousel-track {
-            padding: 8px 10%;
-            gap: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 24px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            padding: 36px 16%;
+            scrollbar-width: none;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .carousel-track::-webkit-scrollbar {
+            display: none;
+        }
+
+        .carousel-card {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+            color: var(--vt-ink);
+            display: block;
+            user-select: none;
+            min-width: 0;
+            box-sizing: border-box;
+            position: relative;
+            transition: z-index 0s;
+        }
+
+        .carousel-card:hover {
+            z-index: 5;
+        }
+
+        .thumb-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #1a2234;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+        }
+
+        .thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .carousel-card:hover .thumb-box {
+            transform: scale(1.06);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.24);
+        }
+
+        .video-title {
+            margin-top: 18px;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: center;
+            color: var(--vt-ink);
+            transition: transform 0.25s ease;
+        }
+
+        .carousel-card:hover .video-title {
+            transform: translateY(6px);
+            /* 拡大した画像にタイトルが被らないよう少し下げる */
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: calc(50% - 26px);
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 999px;
+            color: #111;
+            font-size: 30px;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            opacity: 0.95;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .carousel-btn:hover {
+            background: #ffffff;
         }
 
         .carousel-btn.prev {
-            left: calc(10% - 18px);
-            width: 36px;
-            height: 36px;
-            font-size: 24px;
+            left: 16px;
         }
 
         .carousel-btn.next {
-            right: calc(10% - 18px);
-            width: 36px;
-            height: 36px;
-            font-size: 24px;
+            right: 16px;
         }
-    }
 
-    @media (min-width: 768px) {
-        .carousel-card {
-            flex: 0 0 58%;
+
+        @media (min-width: 768px) {
+            .carousel-card {
+                flex: 0 0 54%;
+            }
+
+            .carousel-track {
+                padding: 28px 23%;
+            }
         }
-    }
 
-    .thumb-box img {
-        transition: transform 0.25s ease;
-    }
 
-    .carousel-card:hover .thumb-box img {
-        transform: scale(1.03);
-    }
 
-    /* 5. SNS横並びボタン */
-    .vt-sns-btn {
-        border-radius: 14px;
-        padding: 12px 16px;
-        font-weight: 700;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        text-decoration: none;
-        transition: opacity 0.15s ease, transform 0.15s ease;
-    }
+        /* 5. SNS横並びボタン */
+        .vt-sns-btn {
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
 
-    .vt-sns-btn:hover {
-        opacity: 0.92;
-        transform: translateY(-1px);
-    }
+        .vt-sns-btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
 
-    .vt-btn-youtube {
-        background-color: #dc2626;
-        color: #ffffff;
-        border: none;
-    }
+        .vt-btn-youtube {
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+        }
 
-    .vt-btn-x {
-        background-color: #0f172a;
-        color: #ffffff;
-        border: none;
-    }
+        .vt-btn-x {
+            background-color: #0f172a;
+            color: #ffffff;
+            border: none;
+        }
 
-    .vt-btn-instagram {
-        background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6);
-        color: #ffffff;
-        border: none;
-    }
-</style>
+        .vt-btn-instagram {
+            background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6);
+            color: #ffffff;
+            border: none;
+        }
 
-<div class="creator-detail-page" data-theme="{{ $theme }}">
-    <div class="container py-4">
-        {{-- 1. メイン画面 --}}
-        <section class="vt-hero-box mb-4" aria-label="メイン画面">
-            <div class="row g-0 align-items-center">
-                <div class="col-lg-12 vt-hero-media">
-                    @if (!empty($creator->hero_image))
-                        <img src="{{ $creator->hero_image }}" alt="{{ $creator->account_name }} メインビジュアル">
-                    @else
-                        <div class="text-center p-4">
-                            <span class="badge rounded-pill bg-primary mb-2 px-3 py-2">
-                                {{ $creator->category_name ?? 'クリエイター' }}
-                            </span>
-                            <h1 class="fw-bold mb-1">{{ $creator->account_name }}</h1>
-                            <p class="text-secondary mb-0">メインビジュアル画像エリア</p>
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </section>
+        /* フォローボタン*/
 
-        {{-- 2. プロフィール（概要欄） --}}
-        <section id="overview-section" class="vt-section-card p-4 p-md-5 mb-4" aria-label="プロフィール概要">
-            <h2 class="vt-section-title">
-                <span class="vt-section-badge"><i class="bi bi-card-text" aria-hidden="true"></i></span>
-                プロフィール（概要欄）
-            </h2>
-            <p class="mb-0 lh-lg" style="white-space: pre-line;">{{ $creator->overview }}</p>
-        </section>
+        .vt-hero-box {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            min-height: 260px;
+        }
 
-        {{-- 3. 新着情報と SCHEDULE を横並び --}}
-        <section id="schedule-news-section" class="mb-4" aria-label="新着情報とスケジュール">
-            <div class="row g-4">
-                {{-- 左：新着情報（箇条書き） --}}
-                <div class="col-lg-6">
-                    <div class="vt-section-card p-4 h-100">
-                        <h2 class="vt-section-title">
-                            <span class="vt-section-badge"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
-                            新着情報
-                        </h2>
+        .vt-hero-actions {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
 
-                        @if (!empty($creator->news))
-                            <ul class="vt-news-list">
-                                @foreach ($creator->news as $item)
-                                    <li>
-                                        @if (!empty($item['date']))
-                                            <span class="vt-news-date">{{ $item['date'] }}</span>
-                                        @endif
-                                        <span>{{ $item['text'] ?? $item }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
+        .vt-follow-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .vt-follow-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .vt-follow-btn.is-follow {
+            background: linear-gradient(135deg, #22d3ee, #0284c7);
+        }
+
+        .vt-follow-btn.is-unfollow {
+            background: linear-gradient(135deg, #fb7185, #e11d48);
+        }
+
+        @media (max-width: 576px) {
+            .vt-hero-actions {
+                right: 12px;
+                bottom: 12px;
+                gap: 8px;
+            }
+
+            .vt-follow-btn {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+        }
+    </style>
+
+    <div class="creator-detail-page" data-theme="{{ $theme }}">
+        <div class="container py-4">
+            {{-- 1. メイン画面 --}}
+            <section class="vt-hero-box mb-4" aria-label="メイン画面">
+                <div class="row g-0 align-items-center">
+                    <div class="col-lg-12 vt-hero-media">
+                        @if (!empty($creator->hero_image))
+                            <img src="{{ $creator->hero_image }}" alt="{{ $creator->account_name }} メインビジュアル">
                         @else
-                            <ul class="vt-news-list">
-                                <li class="text-secondary">現在、新着情報はありません。</li>
-                            </ul>
+                            <div class="text-center p-4">
+                                <span class="badge rounded-pill bg-primary mb-2 px-3 py-2">
+                                    {{ $creator->category_name ?? 'クリエイター' }}
+                                </span>
+                                <h1 class="fw-bold mb-1">{{ $creator->account_name }}</h1>
+                                <p class="text-secondary mb-0">メインビジュアル画像エリア</p>
+                            </div>
                         @endif
                     </div>
                 </div>
+                {{-- フォロのボタンー --}}
+                <div class="vt-hero-actions">
+                    @auth
+                        @if (Auth::id() !== (int) $creator->id)
+                            @if ($isFollowing ?? false)
+                                {{-- フォロー中のとき：ピンクの「フォロー解除」ボタンを表示 --}}
+                                <form action="{{ route('creators.unfollow', $creator->id) }}" method="POST" class="m-0">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="vt-follow-btn is-unfollow">
+                                        <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                        <span>フォロー解除</span>
+                                    </button>
+                                </form>
+                            @else
+                                {{-- 未フォローのとき：水色の「フォロー」ボタンを表示 --}}
+                                <form action="{{ route('creators.follow', $creator->id) }}" method="POST" class="m-0">
+                                    @csrf
+                                    <button type="submit" class="vt-follow-btn is-follow">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                        <span>フォロー</span>
+                                    </button>
+                                </form>
+                            @endif
+                        @endif
+                    @else
+                        {{-- ログインしていないときはログイン画面へ誘導 --}}
+                        <a href="{{ route('login') }}" class="vt-follow-btn is-follow text-decoration-none">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                            <span>フォロー</span>
+                        </a>
+                    @endauth
+                </div>
+            </section>
 
-                {{-- 右：SCHEDULE（カレンダー） --}}
-                <div class="col-lg-6">
-                    <div class="vt-section-card p-4 h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h2 class="vt-section-title mb-0">
-                                <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
-                                SCHEDULE
-                            </h2>
-                            <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
+            {{-- 2. プロフィール（概要欄） --}}
+            <section id="overview-section" class="vt-section-card p-4 p-md-5 mb-4" aria-label="プロフィール概要">
+                <h2 class="vt-section-title mb-4">
+                    <span class="vt-section-badge"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                    プロフィール（概要欄）
+                </h2>
+
+                <div style="display: flex; align-items: center; gap: 24px; flex-wrap: wrap; min-width: 0;">
+                    @if (!empty($creator->profile_image))
+                        <div
+                            style="width: clamp(76px, 18vw, 112px); aspect-ratio: 1 / 1; border-radius: 999px; padding: 4px; background: linear-gradient(135deg, #fff, #fff); flex-shrink: 0;">
+                            <img src="{{ $creator->profile_image }}" alt="{{ $creator->account_name }}"
+                                style="width: 100%; height: 100%; border-radius: 999px; object-fit: cover; object-position: top; background: #fff; display: block;">
+                        </div>
+                    @endif
+
+                    <div style="min-width: 0; flex: 1 1 240px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 2px; flex-wrap: wrap;">
+                            <span
+                                style="font-size: clamp(1.15rem, 3vw, 1.5rem); font-weight: 800; color: #0f172a; line-height: 1.25; overflow-wrap: anywhere;">
+                                {{ $creator->account_name }}
+                            </span>
                         </div>
 
-                        <div class="vt-calendar-grid" role="table" aria-label="{{ $year }}年{{ $month }}月のスケジュール">
-                            <div class="vt-calendar-dow is-sun">日</div>
-                            <div class="vt-calendar-dow">月</div>
-                            <div class="vt-calendar-dow">火</div>
-                            <div class="vt-calendar-dow">水</div>
-                            <div class="vt-calendar-dow">木</div>
-                            <div class="vt-calendar-dow">金</div>
-                            <div class="vt-calendar-dow is-sat">土</div>
+                        @if (!empty($creator->handle))
+                            <div style="font-size: 0.92rem; color: #64748b; margin-bottom: 10px; overflow-wrap: anywhere;">
+                                {{ $creator->handle }}
+                            </div>
+                        @endif
 
-                            @for ($i = 0; $i < $firstDayOfWeek; $i++)
-                                <div class="vt-calendar-day is-empty" aria-hidden="true"></div>
-                            @endfor
+                        <p
+                            style="margin: 0; font-size: 0.95rem; color: #1e293b; white-space: pre-line; line-height: 1.65; overflow-wrap: anywhere;">
+                            {{ $creator->overview }}
+                        </p>
+                    </div>
+                </div>
+            </section>
 
-                            @for ($day = 1; $day <= $daysInMonth; $day++)
-                                @php $eventLabel = $events[$day] ?? null; @endphp
-                                <div class="vt-calendar-day {{ $eventLabel ? 'has-event' : '' }}">
-                                    <span>{{ $day }}</span>
-                                    @if ($eventLabel)
-                                        <span class="vt-event-tag" title="{{ $eventLabel }}">{{ $eventLabel }}</span>
-                                    @endif
-                                </div>
-                            @endfor
+            {{-- 3. 新着情報と SCHEDULE を横並び --}}
+            <section id="schedule-news-section" class="mb-4" aria-label="新着情報とスケジュール">
+                <div class="row g-4">
+                    {{-- 左：新着情報（箇条書き） --}}
+                    <div class="col-lg-6 d-flex flex-column">
+                        @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                    data-bs-toggle="modal" data-bs-target="#addNewsModal">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>追加
+                                </button>
+                            </div>
+                        @endif
+
+                        <div class="vt-section-card p-4 flex-grow-1 mb-0">
+                            <h2 class="vt-section-title">
+                                <span class="vt-section-badge"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+                                新着情報
+                            </h2>
+
+                            @if (!empty($creator->news))
+                                <ul class="vt-news-list mb-0">
+                                    @foreach ($creator->news as $index => $item)
+                                        <li class="d-flex align-items-center justify-content-between gap-2">
+                                            <div>
+                                                @if (!empty($item['date']))
+                                                    <span class="vt-news-date">{{ $item['date'] }}</span>
+                                                @endif
+                                                <span>{{ $item['text'] ?? $item }}</span>
+                                            </div>
+
+                                            @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                                                <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#editNewsModal-{{ $item['id'] }}">
+                                                        編集
+                                                    </button>
+
+                                                    <form method="POST"
+                                                        action="{{ route('creators.news.destroy', [$creator->id, $item['id']]) }}"
+                                                        onsubmit="return confirm('この新着情報を削除しますか？');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                            削除
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <ul class="vt-news-list mb-0">
+                                    <li class="text-secondary">現在、新着情報はありません。</li>
+                                </ul>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- 右：SCHEDULE（カレンダー） --}}
+                    <div class="col-lg-6 d-flex flex-column">
+                        @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                            <div class="d-flex justify-content-end mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                    data-bs-toggle="modal" data-bs-target="#addScheduleModal">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>追加・変更
+                                </button>
+                            </div>
+                        @endif
+
+                        <div class="vt-section-card p-4 flex-grow-1 mb-0">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="vt-section-title mb-0">
+                                    <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
+                                    スケジュール
+                                </h2>
+                                <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
+                            </div>
+
+                            {{-- ここから下はそのまま --}}
+
+                            <div class="vt-calendar-grid" role="table"
+                                aria-label="{{ $year }}年{{ $month }}月のスケジュール">
+                                <div class="vt-calendar-dow is-sun">日</div>
+                                <div class="vt-calendar-dow">月</div>
+                                <div class="vt-calendar-dow">火</div>
+                                <div class="vt-calendar-dow">水</div>
+                                <div class="vt-calendar-dow">木</div>
+                                <div class="vt-calendar-dow">金</div>
+                                <div class="vt-calendar-dow is-sat">土</div>
+
+                                @for ($i = 0; $i < $firstDayOfWeek; $i++)
+                                    <div class="vt-calendar-day is-empty" aria-hidden="true"></div>
+                                @endfor
+
+                                @for ($day = 1; $day <= $daysInMonth; $day++)
+                                    @php $eventLabel = $events[$day] ?? null; @endphp
+                                    <div class="vt-calendar-day {{ $eventLabel ? 'has-event' : '' }}">
+                                        <span>{{ $day }}</span>
+                                        @if ($eventLabel)
+                                            <span class="vt-event-tag"
+                                                title="{{ $eventLabel }}">{{ $eventLabel }}</span>
+                                        @endif
+                                    </div>
+                                @endfor
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
 
-        {{-- 4. VIDEO カルーセル --}}
-        <section class="video-section" aria-label="おすすめのYouTube動画">
-            <h2 class="video-heading">VIDEO <span>動画紹介</span></h2>
+            {{-- 4. VIDEO カルーセル --}}
+            <section class="video-section" aria-label="おすすめのYouTube動画">
+                <h2 class="video-heading">VIDEO <span>動画紹介</span></h2>
 
-            <div class="carousel-wrapper">
-                <button type="button" class="carousel-btn prev" aria-label="前の動画">&lsaquo;</button>
+                <div class="carousel-wrapper">
+                    <button type="button" class="carousel-btn prev" aria-label="前の動画">&lsaquo;</button>
 
-                <div class="carousel-track" id="videoCarousel">
-                    @foreach ($videos as $video)
-                        <div class="carousel-card">
-                            <div class="thumb-box">
-                                <img src="{{ $video['thumbnail'] ?? 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg' }}"
-                                     alt="{{ $video['title'] ?? '動画サムネイル' }}">
+                    <div class="carousel-track" id="videoCarousel">
+                        @foreach ($videos as $video)
+                            <div class="carousel-card">
+                                <div class="thumb-box">
+                                    <img src="{{ $video['thumbnail'] ?? 'https://img.youtube.com/vi/O6hT_KCkz60/hqdefault.jpg' }}"
+                                        alt="{{ $video['title'] ?? '動画サムネイル' }}">
+                                </div>
+                                <p class="video-title">{{ $video['title'] ?? '動画タイトル' }}</p>
                             </div>
-                            <p class="video-title">{{ $video['title'] ?? '動画タイトル' }}</p>
-                        </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
 
-                <button type="button" class="carousel-btn next" aria-label="次の動画">&rsaquo;</button>
-            </div>
-        </section>
+                    <button type="button" class="carousel-btn next" aria-label="次の動画">&rsaquo;</button>
+                </div>
+            </section>
 
-        {{-- 5. YouTube・X・Instagram 横並びボタン --}}
-        <section class="vt-section-card p-4" aria-label="公式SNSリンク">
-            <h2 class="vt-section-title">
-                <span class="vt-section-badge"><i class="bi bi-share" aria-hidden="true"></i></span>
-                公式リンク
-            </h2>
-            <div class="row g-3">
-                <div class="col-sm-4">
-                    <a href="{{ $creator->youtube_url ?? 'https://www.youtube.com/' }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="vt-sns-btn vt-btn-youtube w-100">
-                        <i class="bi bi-youtube fs-5" aria-hidden="true"></i>
-                        <span>YouTube</span>
-                    </a>
+            {{-- 5. YouTube・X・Instagram 横並びボタン --}}
+            <section class="vt-section-card p-4" aria-label="公式SNSリンク">
+                <h2 class="vt-section-title">
+                    <span class="vt-section-badge" style="width: auto; padding: 0 10px; gap: 4px;">
+                        <i class="bi bi-laptop" aria-hidden="true"></i>
+                        <i class="bi bi-phone" aria-hidden="true"></i>
+                    </span>
+                    公式リンク
+                </h2>
+                <div class="row g-3">
+                    <div class="col-sm-4">
+                        <a href="{{ $creator->youtube_url ?? 'https://www.youtube.com/' }}" target="_blank"
+                            rel="noopener noreferrer" class="vt-sns-btn vt-btn-youtube w-100">
+                            <i class="bi bi-youtube fs-5" aria-hidden="true"></i>
+                            <span>YouTube</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a href="{{ $creator->x_url ?? 'https://x.com/' }}" target="_blank" rel="noopener noreferrer"
+                            class="vt-sns-btn vt-btn-x w-100">
+                            <i class="bi bi-twitter-x fs-5" aria-hidden="true"></i>
+                            <span>X</span>
+                        </a>
+                    </div>
+                    <div class="col-sm-4">
+                        <a href="{{ $creator->instagram_url ?? 'https://www.instagram.com/' }}" target="_blank"
+                            rel="noopener noreferrer" class="vt-sns-btn vt-btn-instagram w-100">
+                            <i class="bi bi-instagram fs-5" aria-hidden="true"></i>
+                            <span>Instagram</span>
+                        </a>
+                    </div>
                 </div>
-                <div class="col-sm-4">
-                    <a href="{{ $creator->x_url ?? 'https://x.com/' }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="vt-sns-btn vt-btn-x w-100">
-                        <i class="bi bi-twitter-x fs-5" aria-hidden="true"></i>
-                        <span>X</span>
-                    </a>
-                </div>
-                <div class="col-sm-4">
-                    <a href="{{ $creator->instagram_url ?? 'https://www.instagram.com/' }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="vt-sns-btn vt-btn-instagram w-100">
-                        <i class="bi bi-instagram fs-5" aria-hidden="true"></i>
-                        <span>Instagram</span>
-                    </a>
-                </div>
-            </div>
-        </section>
+            </section>
+        </div>
     </div>
-</div>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    const track = document.getElementById('videoCarousel');
-    const prevBtn = document.querySelector('.carousel-btn.prev');
-    const nextBtn = document.querySelector('.carousel-btn.next');
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const track = document.getElementById('videoCarousel');
+            const prevBtn = document.querySelector('.carousel-btn.prev');
+            const nextBtn = document.querySelector('.carousel-btn.next');
 
-    if (!track || !prevBtn || !nextBtn) return;
+            if (!track || !prevBtn || !nextBtn) return;
 
-    const getStep = () => {
-        const card = track.querySelector('.carousel-card');
-        if (!card) return 400;
-        const gap = parseFloat(getComputedStyle(track).gap) || 24;
-        return card.getBoundingClientRect().width + gap;
-    };
+            const cards = track.querySelectorAll('.carousel-card');
 
-    prevBtn.addEventListener('click', () => {
-        track.scrollBy({ left: -getStep(), behavior: 'smooth' });
-    });
+            // 2枚目を最初から真ん中に持ってくる処理
+            const centerSecondCard = () => {
+                if (cards.length < 2) return;
+                const secondCard = cards[1];
+                const targetLeft = secondCard.offsetLeft - (track.clientWidth - secondCard.clientWidth) / 2;
+                track.scrollTo({
+                    left: targetLeft,
+                    behavior: 'instant'
+                });
+            };
 
-    nextBtn.addEventListener('click', () => {
-        track.scrollBy({ left: getStep(), behavior: 'smooth' });
-    });
-});
-</script>
+            window.addEventListener('load', centerSecondCard);
+            centerSecondCard();
+
+            const getStep = () => {
+                if (!cards.length) return 400;
+                const gap = parseFloat(getComputedStyle(track).gap) || 24;
+                return cards[0].getBoundingClientRect().width + gap;
+            };
+
+            prevBtn.addEventListener('click', () => {
+                track.scrollBy({
+                    left: -getStep(),
+                    behavior: 'smooth'
+                });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                track.scrollBy({
+                    left: getStep(),
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+    {{-- 新着情報 追加モーダル --}}
+    <div class="modal fade" id="addNewsModal" tabindex="-1" aria-labelledby="addNewsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('creators.news.store', $creator->id) }}">
+                    @csrf
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addNewsModalLabel">新着情報を追加</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="newsDate" class="form-label">日付</label>
+                            <input type="date" id="newsDate" name="date" class="form-control"
+                                value="{{ old('date', now()->format('Y-m-d')) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="newsText" class="form-label">内容</label>
+                            <textarea id="newsText" name="text" rows="3" class="form-control" required
+                                placeholder="例：新しい配信スケジュールを公開しました">{{ old('text') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">キャンセル</button>
+                        <button type="submit" class="btn btn-primary">保存する</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    {{-- 編集modal --}}
+    @if (!empty($creator->news) && auth()->check() && (int) auth()->id() === (int) $creator->id)
+        @foreach ($creator->news as $index => $item)
+            <div class="modal fade" id="editNewsModal-{{ $item['id'] }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" method="POST"
+                        action="{{ route('creators.news.update', [$creator->id, $item['id']]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="modal-header">
+                            <h5 class="modal-title">新着情報を編集</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label">日付</label>
+                                <input type="date" name="date" class="form-control"
+                                    value="{{ $item['date'] ?? '' }}">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">内容</label>
+                                <textarea name="text" rows="3" class="form-control" required>{{ $item['text'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">キャンセル</button>
+                            <button type="submit" class="btn btn-primary">更新</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endforeach
+    @endif
+
 @endsection

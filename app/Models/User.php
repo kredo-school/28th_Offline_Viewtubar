@@ -116,4 +116,40 @@ class User extends Authenticatable
 
         return $this->isMutualFollow($target);
     }
+
+    // app/Models/User.php に追加
+
+    /**
+     * 相互フォローしているユーザーIDの配列
+     */
+    public function mutualFollowIds(): array
+    {
+        $followingIds = $this->followings()->pluck('users.id')->all();
+        $followerIds  = $this->followers()->pluck('users.id')->all();
+
+        return array_values(array_intersect($followingIds, $followerIds));
+    }
+
+    /**
+     * チャット可能な相手ユーザー（相互フォロー + Admin）のクエリ
+     */
+    public function chatPartnersQuery()
+    {
+        $allowedIds = $this->mutualFollowIds();
+
+        return self::query()
+            ->where('id', '!=', $this->id)
+            ->where(function ($query) use ($allowedIds) {
+                if (!empty($allowedIds)) {
+                    $query->whereIn('id', $allowedIds);
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+
+                // 自分がAdminなら全ユーザー（または必要なら対象を絞る）、相手がAdminならOK
+                if (!$this->isAdmin()) {
+                    $query->orWhere('role', self::ADMIN_ROLE_ID);
+                }
+            });
+    }
 }

@@ -156,22 +156,21 @@
             --vt-day-event-bg: rgba(56, 189, 248, 0.2);
         }
 
-        /* 3. アイスホワイト（ice） */
-        body[data-theme="ice"] {
-            --vt-page-bg: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #ffffff 100%);
-            --vt-header-bg: #ffffff;
-            --vt-card-bg: #ffffff;
-            --vt-hero-bg: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
-            --vt-hero-media-bg: linear-gradient(135deg, #eff6ff, #dbeafe);
-            --vt-blue: #1d4ed8;
-            --vt-blue-dark: #1e40af;
-            --vt-blue-soft: #eff6ff;
-            --vt-border: #bfdbfe;
-            --vt-ink: #0f172a;
-            --vt-muted: #64748b;
-            --vt-day-bg: #ffffff;
-            --vt-day-empty-bg: #f8fafc;
-            --vt-day-event-bg: #eff6ff;
+        /* 3. ブラウン（brown） */
+        body[data-theme="brown"] {
+            background: linear-gradient(135deg, #fce7f3 0%, #fdf6f0 45%, #ffedd5 100%);
+            --vt-card-bg: #fffcf9;
+            --vt-hero-bg: linear-gradient(135deg, #fbcfe8 0%, #fed7aa 100%);
+            --vt-hero-media-bg: linear-gradient(135deg, #fce7f3, #ffedd5);
+            --vt-blue: #ec4899;
+            --vt-blue-dark: #db2777;
+            --vt-blue-soft: #fce7f3;
+            --vt-border: #f9a8d4;
+            --vt-ink: #5c4033;
+            --vt-muted: #8c6d5e;
+            --vt-day-bg: #fffaf5;
+            --vt-day-empty-bg: #fdf2f8;
+            --vt-day-event-bg: #fce7f3;
         }
 
         .vt-top-header {
@@ -204,13 +203,20 @@
             color: var(--vt-ink);
         }
 
+        body[data-theme="ice"] .vt-section-card,
+        body[data-theme="ice"] .vt-hero-box {
+            border-radius: 28px;
+            border-width: 2px;
+            box-shadow: 0 10px 25px rgba(244, 144, 182, 0.14);
+        }
+
         .creator-detail-page .text-secondary {
             color: var(--vt-muted) !important;
         }
 
         .vt-section-card {
             background: var(--vt-card-bg);
-            border: 1.5px solid var(--vt-border);
+            border: 2px solid var(--vt-border);
             border-radius: 20px;
             box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
             transition: background-color 0.25s ease, border-color 0.25s ease;
@@ -364,7 +370,7 @@
             font-size: 28px;
             font-weight: 800;
             letter-spacing: 0.08em;
-            margin-bottom: 24px;
+            margin-bottom: 16px;
             color: var(--vt-ink);
         }
 
@@ -378,18 +384,22 @@
 
         .carousel-wrapper {
             position: relative;
-            max-width: 1100px;
+            width: 100%;
             margin: 0 auto;
+            box-sizing: border-box;
         }
 
         .carousel-track {
             display: flex;
+            align-items: flex-start;
             gap: 24px;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
             scroll-behavior: smooth;
-            padding: 8px 22%;
+            padding: 36px 16%;
             scrollbar-width: none;
+            min-width: 0;
+            box-sizing: border-box;
         }
 
         .carousel-track::-webkit-scrollbar {
@@ -402,21 +412,25 @@
             color: var(--vt-ink);
             display: block;
             user-select: none;
+            min-width: 0;
+            box-sizing: border-box;
+            position: relative;
+            transition: z-index 0s;
         }
 
-        @media (min-width: 768px) {
-            .carousel-card {
-                flex: 0 0 58%;
-            }
+        .carousel-card:hover {
+            z-index: 5;
         }
 
         .thumb-box {
             width: 100%;
             aspect-ratio: 16 / 9;
             overflow: hidden;
-            border-radius: 6px;
+            border-radius: 8px;
             background: #1a2234;
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
         }
 
         .thumb-box img {
@@ -424,31 +438,37 @@
             height: 100%;
             object-fit: cover;
             display: block;
-            transition: transform 0.25s ease;
         }
 
-        .carousel-card:hover .thumb-box img {
-            transform: scale(1.03);
+        .carousel-card:hover .thumb-box {
+            transform: scale(1.06);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.24);
         }
 
         .video-title {
-            margin-top: 12px;
+            margin-top: 18px;
             font-size: 15px;
             font-weight: 700;
             line-height: 1.5;
             text-align: center;
             color: var(--vt-ink);
+            transition: transform 0.25s ease;
+        }
+
+        .carousel-card:hover .video-title {
+            transform: translateY(6px);
+            /* 拡大した画像にタイトルが被らないよう少し下げる */
         }
 
         .carousel-btn {
             position: absolute;
-            top: calc(50% - 24px);
+            top: calc(50% - 26px);
             transform: translateY(-50%);
             z-index: 10;
             width: 44px;
             height: 44px;
             border: none;
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.92);
             border-radius: 999px;
             color: #111;
             font-size: 30px;
@@ -457,41 +477,31 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
-            opacity: 0.85;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            opacity: 0.95;
+            transition: transform 0.2s ease, background-color 0.2s ease;
         }
 
         .carousel-btn:hover {
-            opacity: 1;
+            background: #ffffff;
         }
 
         .carousel-btn.prev {
-            left: 15%;
+            left: 16px;
         }
 
         .carousel-btn.next {
-            right: 15%;
+            right: 16px;
         }
 
-        @media (max-width: 767px) {
+
+        @media (min-width: 768px) {
+            .carousel-card {
+                flex: 0 0 54%;
+            }
+
             .carousel-track {
-                padding: 8px 10%;
-                gap: 16px;
-            }
-
-            .carousel-btn.prev {
-                left: calc(10% - 18px);
-                width: 36px;
-                height: 36px;
-                font-size: 24px;
-            }
-
-            .carousel-btn.next {
-                right: calc(10% - 18px);
-                width: 36px;
-                height: 36px;
-                font-size: 24px;
+                padding: 28px 23%;
             }
         }
 
@@ -530,16 +540,79 @@
             color: #ffffff;
             border: none;
         }
+
+        /* フォローボタン*/
+
+        .vt-hero-box {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            min-height: 260px;
+        }
+
+        .vt-hero-actions {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .vt-follow-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+            ccursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .vt-follow-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .vt-follow-btn.is-follow {
+            background: linear-gradient(135deg, #22d3ee, #0284c7);
+        }
+
+        .vt-follow-btn.is-unfollow {
+            background: linear-gradient(135deg, #fb7185, #e11d48);
+        }
+
+
+
+        @media (max-width: 576px) {
+            .vt-hero-actions {
+                right: 12px;
+                bottom: 12px;
+                gap: 8px;
+            }
+
+            .vt-follow-btn {
+                padding: 8px 14px;
+                font-size: 12px;
+            }
+        }
     </style>
 </head>
 
 <body data-theme="{{ $theme }}">
     {{-- 一般ユーザー専用ヘッダー：言語のすぐ横に「アカウント登録」 --}}
     <header class="vt-top-header border-bottom">
+
         <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-            <a href="{{ url('/') . ($language === 'en' ? '?lang=en' : '') }}" class="fs-4 fw-bold text-decoration-none">
-                <span aria-hidden="true">▶</span> ViewTubar
-            </a>
+
+            <x-logo />
 
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="dropdown">
@@ -596,15 +669,51 @@
                         @endif
                     </div>
                 </div>
+
+                {{-- フォローボタン --}}
+                <div class="vt-hero-actions">
+                    @auth
+                        @if (Auth::id() !== (int) $creator->id)
+                            @if ($isFollowing ?? false)
+                                {{-- フォロー中のとき：ピンクの「フォロー解除」ボタンを表示 --}}
+                                <form action="{{ route('creators.unfollow', $creator->id) }}" method="POST"
+                                    class="m-0">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="vt-follow-btn is-unfollow">
+                                        <i class="bi bi-dash-circle-fill" aria-hidden="true"></i>
+                                        <span>フォロー解除</span>
+                                    </button>
+                                </form>
+                            @else
+                                {{-- 未フォローのとき：水色の「フォロー」ボタンを表示 --}}
+                                <form action="{{ route('creators.follow', $creator->id) }}" method="POST" class="m-0">
+                                    @csrf
+                                    <button type="submit" class="vt-follow-btn is-follow">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                        <span>フォロー</span>
+                                    </button>
+                                </form>
+                            @endif
+                        @endif
+                    @else
+                        {{-- ログインしていないときはログイン画面へ誘導 --}}
+                        <a href="{{ route('login') }}" class="vt-follow-btn is-follow text-decoration-none">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                            <span>フォロー</span>
+                        </a>
+                    @endauth
+                </div>
             </section>
 
             {{-- 2. プロフィール（概要欄） --}}
             <section id="overview-section" class="vt-section-card p-4 p-md-5 mb-4" aria-label="プロフィール概要">
-                <h2 class="vt-section-title">
+                <h2 class="vt-section-title mb-4">
                     <span class="vt-section-badge"><i class="bi bi-card-text" aria-hidden="true"></i></span>
                     プロフィール（概要欄）
                 </h2>
-                <p class="mb-0 lh-lg" style="white-space: pre-line;">{{ $creator->overview }}</p>
+                <p class="mb-0 fs-6" style="white-space: pre-line; line-height: 2px; min-height: 120px;">
+                    {{ $creator->overview }}</p>
             </section>
 
             {{-- 3. 新着情報と SCHEDULE を横並び --}}
@@ -618,9 +727,13 @@
                                 新着情報
                             </h2>
 
-                            @if (!empty($creator->news))
+                            @php
+                                $news = $creator->news ?? session()->get("creator_news_{$user->id}", []);
+                            @endphp
+
+                            @if (!empty($news))
                                 <ul class="vt-news-list">
-                                    @foreach ($creator->news as $item)
+                                    @foreach ($news as $item)
                                         <li>
                                             @if (!empty($item['date']))
                                                 <span class="vt-news-date">{{ $item['date'] }}</span>
@@ -644,7 +757,7 @@
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3"
                                             aria-hidden="true"></i></span>
-                                    SCHEDULE
+                                    スケジュール
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>
@@ -707,7 +820,10 @@
             {{-- 5. YouTube・X・Instagram 横並びボタン --}}
             <section class="vt-section-card p-4" aria-label="公式SNSリンク">
                 <h2 class="vt-section-title">
-                    <span class="vt-section-badge"><i class="bi bi-share" aria-hidden="true"></i></span>
+                    <span class="vt-section-badge" aria-hidden="true">
+                        <i class="bi bi-laptop" aria-hidden="true"></i>
+                        <i class="bi bi-phone" aria-hidden="true"></i>
+                    </span>
                     公式リンク
                 </h2>
                 <div class="row g-3">
@@ -746,11 +862,26 @@
 
             if (!track || !prevBtn || !nextBtn) return;
 
+            const cards = track.querySelectorAll('.carousel-card');
+
+            // 2枚目を最初から真ん中に持ってくる処理
+            const centerSecondCard = () => {
+                if (cards.length < 2) return;
+                const secondCard = cards[1];
+                const targetLeft = secondCard.offsetLeft - (track.clientWidth - secondCard.clientWidth) / 2;
+                track.scrollTo({
+                    left: targetLeft,
+                    behavior: 'instant'
+                });
+            };
+
+            window.addEventListener('load', centerSecondCard);
+            centerSecondCard();
+
             const getStep = () => {
-                const card = track.querySelector('.carousel-card');
-                if (!card) return 400;
+                if (!cards.length) return 400;
                 const gap = parseFloat(getComputedStyle(track).gap) || 24;
-                return card.getBoundingClientRect().width + gap;
+                return cards[0].getBoundingClientRect().width + gap;
             };
 
             prevBtn.addEventListener('click', () => {

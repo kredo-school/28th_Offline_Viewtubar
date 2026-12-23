@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
+
 
 class LoginController extends Controller
 {
@@ -19,6 +21,16 @@ class LoginController extends Controller
     */
 
     use AuthenticatesUsers;
+
+    // LoginController クラス内に追加
+    protected function authenticated(Request $request, $user)
+    {
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.home');
+        }
+
+        return redirect()->intended(route('profile.index'));
+    }
 
     /**
      * Where to redirect users after login.
