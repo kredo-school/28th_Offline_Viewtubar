@@ -738,7 +738,7 @@
                                 style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);"
                                 aria-hidden="true">
                             </div>
-                        @endif --}}
+                        @endif
 
                         {{-- 優先↓ --}}
                         {{-- @if ($imageUrl) 

@@ -278,6 +278,42 @@
             background-image: none !important;
         }
 
+        /* 1. main とその中の container は完全に透明にする */
+        body.dark-mode main,
+        body.dark-mode main > .container,
+        body.dark-mode main > .container-fluid,
+        body.dark-mode main > .container.d-flex {
+            background-color: transparent !important;
+            background-image: none !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        /* 2. 中央のカード（フォームの箱）だけ「半透明のすりガラス」にする */
+        body.dark-mode main .card,
+        body.dark-mode main .bg-white,
+        body.dark-mode main .rounded-4 {
+            background-color: rgba(15, 23, 42, 0.72) !important; /* 最後の0.72を小さくするとさらに透けます */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        }
+
+
+        /* 後ろの模様を消す記述（display: none）を打ち消して、うっすら表示させる */
+        body.dark-mode .login-bg-shape,
+        body.dark-mode .auth-bg-shape,
+        body.dark-mode [class*="blob"],
+        body.dark-mode [class*="wave"],
+        body.dark-mode [class*="shape"],
+        body.dark-mode main::before,
+        body.dark-mode main::after {
+            display: block !important;
+            opacity: 0.18 !important;
+            pointer-events: none;
+        }
+
+
         /* 中央の白いカード（ログインフォームの箱） */
         body.dark-mode .card {
             background-color: #1e293b !important;
@@ -530,6 +566,76 @@
             color: #f1f5f9 !important;
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45) !important;
         }
+
+        /* 登録画面 */
+        body.dark-mode main .custom-input-group {
+            background-color: rgba(15, 23, 42, 0.85) !important;
+            border: 1px solid #334155 !important;
+            border-radius: 0.75rem !important;
+            overflow: hidden !important;
+        }
+
+        body.dark-mode main .custom-input-group:focus-within {
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+        }
+
+        /*  目のアイコンボタン（背景の四角い浮きを消す） */
+        body.dark-mode main .custom-input-group button.toggle-password-btn {
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        body.dark-mode main .custom-input-group button.toggle-password-btn i {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode main .custom-input-group button.toggle-password-btn:hover i {
+            color: #e2e8f0 !important;
+        }
+
+        /* ===== 個人・グループボタン（未選択時） ===== */
+        body.dark-mode main .account-type-card {
+            background-color: #1e293b !important;
+            border: 1px solid #475569 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode main .account-type-card span,
+        body.dark-mode main .account-type-card i,
+        body.dark-mode main .account-type-card .bi {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode main .account-type-card:hover {
+            background-color: #273549 !important;
+            border-color: #64748b !important;
+        }
+
+        body.dark-mode main .btn-outline-secondary i,
+        body.dark-mode main .btn-outline-primary i,
+        body.dark-mode main .account-type-btn i,
+        body.dark-mode main .role-option i {
+            color: #cbd5e1 !important;
+        }
+
+        /*  個人・グループボタン（選択中：見やすいブルー）  */
+        body.dark-mode main .account-type-radio:checked + .account-type-card {
+            background-color: rgba(56, 189, 248, 0.2) !important;
+            border: 2px solid #38bdf8 !important;
+            color: #7dd3fc !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+        }
+        body.dark-mode main .account-type-radio:checked + .account-type-card span,
+        body.dark-mode main .account-type-radio:checked + .account-type-card i,
+        body.dark-mode main .account-type-radio:checked + .account-type-card .bi {
+            color: #7dd3fc !important;
+        }
+
+        body.dark-mode main .btn-check:checked + .btn i,
+        body.dark-mode main input[type="radio"]:checked + label i,
+        body.dark-mode main .account-type-btn.active i,
+        body.dark-mode main .role-option.active i {
+            color: #7dd3fc !important;
+        }
+
         /* formタグの背景は透明にする（四角く黒くなるのを防ぐ） */
         body.dark-mode main form {
             background-color: transparent !important;
@@ -830,6 +936,34 @@
             color:#f8fafc !important;
         }
 
+        /* ===== ログイン画面（.input-group）だけ修正 ===== */
+        body.dark-mode main .input-group {
+            background-color: #0f172a !important;
+            border: 1px solid #334155 !important;
+            border-radius: 0.75rem !important;
+            overflow: hidden !important;
+        }
+
+        body.dark-mode main .input-group .form-control,
+        body.dark-mode main .input-group input:-webkit-autofill,
+        body.dark-mode main .input-group input:-webkit-autofill:hover,
+        body.dark-mode main .input-group input:-webkit-autofill:focus {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+            -webkit-text-fill-color: #f8fafc !important;
+            -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+            box-shadow: 0 0 0 1000px #0f172a inset !important;
+            caret-color: #f8fafc !important;
+            border: none !important;
+        }
+
+        body.dark-mode main .input-group .input-group-text,
+        body.dark-mode main .input-group button {
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #94a3b8 !important;
+        }
         /* 他のページの通常の入力欄（ログインやプロフィールなど）はそのままダーク維持 */
         body.dark-mode main input[type="text"]:not(.input-group input):not(.rounded-pill input),
         body.dark-mode main input[type="search"]:not(.input-group input):not(.rounded-pill input),
@@ -912,6 +1046,92 @@
         form[action*="logout"] button:hover i,
         form[action*="logout"] button:hover span {
             color: #fca5a5 !important; /* 少し明るい赤 */
+        }
+
+        /* ===== 登録画面：フォーム周りの背景を透明化して、カードを半透明にする ===== */
+        body.dark-mode main,
+        body.dark-mode main > .container,
+        body.dark-mode main > .container-fluid,
+        body.dark-mode main > div {
+            background-color: transparent !important;
+            background-image: none !important;
+        }
+
+        /* カード本体（半透明のすりガラス） */
+        body.dark-mode main .card,
+        body.dark-mode main .bg-white,
+        body.dark-mode main .rounded-4,
+        body.dark-mode main form.card {
+            background-color: rgba(15, 23, 42, 0.55) !important; /* ← 数字が小さいほど後ろが透けます */
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+        }
+
+        /* 入力欄（白い外枠と目のアイコンの段差を消して1つの枠に統一） */
+        body.dark-mode main .input-group {
+            background-color: rgba(15, 23, 42, 0.85) !important;
+            border: 1px solid #334155 !important;
+            border-radius: 0.5rem !important;
+            overflow: hidden !important;
+        }
+        body.dark-mode main .input-group .form-control,
+        body.dark-mode main .input-group .input-group-text,
+        body.dark-mode main .input-group button {
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #f8fafc !important;
+        }
+        body.dark-mode main .input-group .input-group-text i,
+        body.dark-mode main .input-group button i {
+            color: #94a3b8 !important;
+        }
+
+        /* 「個人」「グループ」ボタン（未選択） */
+        body.dark-mode main .btn-outline-secondary,
+        body.dark-mode main .btn-outline-primary,
+        body.dark-mode main label.btn {
+            background-color: #1e293b !important;
+            border: 1px solid #475569 !important;
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode main label.btn i,
+        body.dark-mode main .btn-outline-secondary i,
+        body.dark-mode main .btn-outline-primary i {
+            color: #cbd5e1 !important;
+        }
+
+        /* 「個人」「グループ」ボタン（選択中・見やすいブルー） */
+        body.dark-mode main .btn-check:checked + label,
+        body.dark-mode main input[type="radio"]:checked + label,
+        body.dark-mode main .active {
+            background-color: rgba(56, 189, 248, 0.22) !important;
+            border: 2px solid #38bdf8 !important;
+            color: #7dd3fc !important;
+        }
+        body.dark-mode main .btn-check:checked + label i,
+        body.dark-mode main input[type="radio"]:checked + label i,
+        body.dark-mode main .active i {
+            color: #7dd3fc !important;
+        }
+
+        /*マイページの白い余白を完全にダーク化*/
+        html:has(body.dark-mode),
+        body.dark-mode,
+        body.dark-mode .vt-mypage-wrap,
+        body.dark-mode .vt-mypage-shell,
+        body.dark-mode .vt-mypage-shell > div,
+        body.dark-mode .vt-mypage-shell > div > main,
+        body.dark-mode main.container.py-4 {
+            background-color: #0b1120 !important;
+            background-image: none !important;
+        }
+
+        /* 左サイドメニューの背景もダークスレートで統一 */
+        body.dark-mode .vt-left-nav {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
         }
     </style>
 </head>
