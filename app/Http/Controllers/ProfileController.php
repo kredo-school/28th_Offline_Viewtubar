@@ -16,14 +16,6 @@ class ProfileController extends Controller
         $user = auth()->user();
         $profile = CreatorProfile::where('user_id', $user->id)->first();
 
-        // $followingCountNum = Schema::hasTable('follows')
-        //     ? DB::table('follows')->where('follower_id', $user->id)->count()
-        //     : 0;
-
-        // $followersCountNum = Schema::hasTable('follows')
-        //     ? DB::table('follows')->where('following_id', $user->id)->count()
-        //     : 0;
-
         $followingCountNum = 0;
         $followersCountNum = 0;
 
@@ -43,6 +35,7 @@ class ProfileController extends Controller
             $recentCreators = DB::table('profile_view_histories as h')
                 ->join('users as u', 'u.id', '=', 'h.creator_user_id')
                 ->leftJoin('creator_profiles as cp', 'cp.user_id', '=', 'u.id')
+                ->leftJoin('category as cat', 'cat.id', '=', 'cp.category_id')
                 ->where('h.user_id', $user->id)
                 ->orderByDesc('h.viewed_at')
                 ->limit(4)
@@ -50,19 +43,24 @@ class ProfileController extends Controller
                     'u.id',
                     'u.name',
                     'cp.account_name',
+                    'cp.avatar',
                     'cp.hero_image',
+                    'cat.name as category_name',
                     'h.viewed_at',
                 ])
                 ->map(function ($row) {
+                    $iconPath = $row->avatar ?: $row->hero_image;
+
                     return [
                         'name' => $row->account_name ?: $row->name,
-                        'badge' => 'クリエイター',
+                        'badge' => $row->category_name ?: '未分類',
                         'badge_class' => 'bg-primary-subtle text-primary',
-                        'avatar' => $row->hero_image ? asset('storage/' . $row->hero_image) : null,
-                        'time' => Carbon::parse($row->viewed_at)->diffForHumans(),
+                        'avatar' => $iconPath ? asset('storage/' . $iconPath) : null,
+                        'time' => Carbon::parse($row->viewed_at)->locale('ja')->diffForHumans(),
                         'url' => url('/creators/' . $row->id),
                     ];
                 })
+
                 ->all();
         }
 
@@ -177,7 +175,7 @@ class ProfileController extends Controller
             ->with('status', 'プロフィールを保存しました。');
     }
 
- public function followers(Request $request)
+    public function followers(Request $request)
     {
         $type = $request->query('type', 'all'); // all | group | individual
         $authUser = $request->user();
