@@ -664,7 +664,6 @@
                                     {{ $creator->category_name ?? 'クリエイター' }}
                                 </span>
                                 <h1 class="fw-bold mb-1">{{ $creator->account_name }}</h1>
-                                <p class="text-secondary mb-0">メインビジュアル画像エリア</p>
                             </div>
                         @endif
                     </div>
