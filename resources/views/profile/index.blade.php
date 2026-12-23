@@ -318,9 +318,9 @@
 
         .vt-section-title {
             /* font-size: 1rem;
-                                font-weight: 800;
-                                color: #0f172a;
-                                margin-bottom: 10px; */
+                                    font-weight: 800;
+                                    color: #0f172a;
+                                    margin-bottom: 10px; */
             font-size: 1rem;
             /* フォロー状況・閲覧履歴と同じサイズ */
             font-weight: 800;
@@ -592,9 +592,7 @@
                     </div>
                 </section>
 
-
                 {{-- 1. フォロー状況 --}}
-
                 <section class="vt-section">
                     <h2 class="vt-section-title">フォロー状況</h2>
                     <div class="vt-follow-grid">
@@ -617,7 +615,7 @@
                 </section>
 
                 {{-- 2. 最近チェックしたクリエイター（閲覧履歴） --}}
-                <section class="vt-section mt-4" aria-label="最近チェックしたクリエイター">
+                <section class="vt-section" aria-label="最近チェックしたクリエイター">
                     <h2 class="vt-section-title">最近チェックしたクリエイター（閲覧履歴）</h2>
                     <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4">
                         @forelse ($recentCreators ?? [] as $creator)
@@ -662,31 +660,47 @@
                 </section>
 
                 {{-- 来てくれたクリエイター（ログインユーザー履歴枠の上） --}}
-                <section class="vt-section">
-                    <h2 class="vt-section-title">来てくれたクリエイター</h2>
-                    <div class="vt-visitors-card">
-                        <div class="vt-visitor-tabs">
-                            <input type="radio" name="vt_visitor_tab" id="vt-tab-login" class="vt-tab-radio" checked>
-                            <input type="radio" name="vt_visitor_tab" id="vt-tab-guest" class="vt-tab-radio">
-
-                            <div class="vt-visitor-tab-bar">
-                                <label for="vt-tab-login" class="vt-tab-label">
-                                    ログインユーザー履歴 <span class="text-muted small"></span>
-                                </label>
-                                <label for="vt-tab-guest" class="vt-tab-label">
-                                    未ログインユーザー履歴 <span class="text-muted small"></span>
-                                </label>
-                            </div>
-
-                            <div class="vt-tab-panels">
-                                <div class="vt-tab-panel vt-panel-login">
-                                    {{-- $loggedInVisitors ループ --}}
+                <section class="vt-section mt-4" aria-label="足あと">
+                    <h2 class="vt-section-title">足あと</h2>
+                    <div class="row g-3 row-cols-1 row-cols-sm-2 row-cols-xl-4">
+                        @forelse ($footprintCreators ?? [] as $creator)
+                            <div class="col">
+                                <div class="vt-history-card h-100 d-flex flex-column justify-content-between">
+                                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                                        <div class="d-flex align-items-center gap-2 min-w-0">
+                                            @if (!empty($creator['avatar']))
+                                                <img src="{{ $creator['avatar'] }}" alt="{{ $creator['name'] }}"
+                                                    class="vt-mini-avatar object-fit-cover rounded-circle" width="40"
+                                                    height="40">
+                                            @else
+                                                <span class="vt-mini-avatar">
+                                                    <i class="bi bi-controller" aria-hidden="true"></i>
+                                                </span>
+                                            @endif
+                                            <div class="min-w-0">
+                                                <div class="fw-bold text-dark text-truncate">{{ $creator['name'] }}</div>
+                                                <span
+                                                    class="badge rounded-pill {{ $creator['badge_class'] ?? 'bg-primary-subtle text-primary' }}">
+                                                    {{ $creator['badge'] }}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted text-nowrap flex-shrink-0" style="font-size: 0.78rem;">
+                                            {{ $creator['time'] }}
+                                        </small>
+                                    </div>
+                                    <a href="{{ $creator['url'] }}" class="vt-site-link">
+                                        専用サイトを見る →
+                                    </a>
                                 </div>
-                                <div class="vt-tab-panel vt-panel-guest">
-                                    {{-- $guestVisitors ループ --}}
+                            </div>
+                        @empty
+                            <div class="col-12">
+                                <div class="vt-history-card text-muted">
+                                    まだ足あとはありません。
                                 </div>
                             </div>
-                        </div>
+                        @endforelse
                     </div>
                 </section>
             </main>
