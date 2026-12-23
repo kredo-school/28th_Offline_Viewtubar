@@ -730,8 +730,8 @@
                 @endphp
                 <div class="col">
                     <article class="card creator-card h-100">
-                        @if ($imagePath && is_file(public_path($imagePath)))
-                            <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}"
+                        @if ($imageUrl)
+                            <img src="{{ $imageUrl }}" alt="{{ $creator->account_name }}"
                                 class="card-img-top object-fit-cover" style="height: 165px;">
                         @else
                             <div class="d-grid align-items-center text-center text-white"
