@@ -16,13 +16,26 @@ class ProfileController extends Controller
         $user = auth()->user();
         $profile = CreatorProfile::where('user_id', $user->id)->first();
 
-        $followingCountNum = Schema::hasTable('follows')
-            ? DB::table('follows')->where('follower_id', $user->id)->count()
-            : 0;
+        // $followingCountNum = Schema::hasTable('follows')
+        //     ? DB::table('follows')->where('follower_id', $user->id)->count()
+        //     : 0;
 
-        $followersCountNum = Schema::hasTable('follows')
-            ? DB::table('follows')->where('following_id', $user->id)->count()
-            : 0;
+        // $followersCountNum = Schema::hasTable('follows')
+        //     ? DB::table('follows')->where('following_id', $user->id)->count()
+        //     : 0;
+
+        $followingCountNum = 0;
+        $followersCountNum = 0;
+
+        if (Schema::hasTable('follows')) {
+            $user->loadCount([
+                'followings', // $user->followings_count
+                'followers',  // $user->followers_count
+            ]);
+
+            $followingCountNum = $user->followings_count;
+            $followersCountNum = $user->followers_count;
+        }
 
         // 最近チェックしたクリエイター（最新4件）
         $recentCreators = [];
@@ -164,20 +177,27 @@ class ProfileController extends Controller
             ->with('status', 'プロフィールを保存しました。');
     }
 
-    public function followers(Request $request)
+ public function followers(Request $request)
     {
         $type = $request->query('type', 'all'); // all | group | individual
         $authUser = $request->user();
 
-        // フォロワー取得（実際のフォローテーブル・リレーションがある場合はそちらに差し替え）
         $users = $this->filterByType(
-            User::where('id', '!=', $authUser->id)->get(),
+            $authUser->followers()
+                ->leftJoin('creator_profiles as cp', 'cp.user_id', '=', 'users.id')
+                ->select('users.*', 'cp.creator_type', 'cp.account_name', 'cp.avatar', 'cp.hero_image')
+                ->orderBy('users.id', 'desc')
+                ->get(),
             $type
         );
+
+        [$followingIds, $followerIds] = $this->buildFollowIdLists($authUser);
 
         return view('profile.followers', [
             'users' => $users,
             'type' => $type,
+            'followingIds' => $followingIds,
+            'followerIds' => $followerIds,
         ]);
     }
 
@@ -186,24 +206,46 @@ class ProfileController extends Controller
         $type = $request->query('type', 'all'); // all | group | individual
         $authUser = $request->user();
 
-        // フォロー中取得（実際のフォローテーブル・リレーションがある場合はそちらに差し替え）
         $users = $this->filterByType(
-            User::where('id', '!=', $authUser->id)->get(),
+            $authUser->followings()
+                ->leftJoin('creator_profiles as cp', 'cp.user_id', '=', 'users.id')
+                ->select('users.*', 'cp.creator_type', 'cp.account_name', 'cp.avatar', 'cp.hero_image')
+                ->orderBy('users.id', 'desc')
+                ->get(),
             $type
         );
+
+        [$followingIds, $followerIds] = $this->buildFollowIdLists($authUser);
 
         return view('profile.following', [
             'users' => $users,
             'type' => $type,
+            'followingIds' => $followingIds,
+            'followerIds' => $followerIds,
         ]);
+    }
+
+    private function buildFollowIdLists(User $authUser): array
+    {
+        if (!Schema::hasTable('follows')) {
+            return [[], []];
+        }
+
+        // 自分がフォローしている相手ID / 自分をフォローしている相手ID
+        $followingIds = $authUser->followings()->pluck('users.id')->all();
+        $followerIds  = $authUser->followers()->pluck('users.id')->all();
+
+        return [$followingIds, $followerIds];
     }
 
     private function filterByType($collection, string $type)
     {
         return $collection->filter(function ($user) use ($type) {
+            $creatorType = $user->creator_type ?? $user->account_type ?? 'solo';
+
             return match ($type) {
-                'group' => ($user->account_type ?? null) === 'group',
-                'individual' => ($user->account_type ?? 'individual') !== 'group',
+                'group' => $creatorType === 'group',
+                'individual' => $creatorType !== 'group', // 'solo' や null も個人扱い
                 default => true, // 'all'
             };
         })->values();

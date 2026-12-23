@@ -53,10 +53,6 @@ class User extends Authenticatable
         return (int) $this->role === self::YOUTUBER_ROLE_ID;
     }
 
-    /**
-     * 自分がフォローしているユーザー一覧
-     * ※ follows テーブルの外部キー名が異なる場合は第3・第4引数を変更してください
-     */
     public function followings(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -64,12 +60,10 @@ class User extends Authenticatable
             'follows',
             'follower_id',
             'following_id'
-        )->withTimestamps();
+        )->where('users.role', self::YOUTUBER_ROLE_ID)
+            ->withTimestamps();
     }
 
-    /**
-     * 自分をフォローしているユーザー一覧
-     */
     public function followers(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -77,7 +71,8 @@ class User extends Authenticatable
             'follows',
             'following_id',
             'follower_id'
-        )->withTimestamps();
+        )->where('users.role', self::YOUTUBER_ROLE_ID)
+            ->withTimestamps();
     }
 
     public function isFollowing(self $target): bool
