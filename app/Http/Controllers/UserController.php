@@ -40,6 +40,12 @@ class UserController extends Controller
             'id' => $user->id,
             'account_name' => $profile->account_name ?? $user->name ?? 'クリエイター',
             'category_name' => 'ゲーム',
+            'hero_image' => $profile && $profile->hero_image
+                ? asset('storage/' . $profile->hero_image)
+                : null,
+            'profile_image' => $profile && $profile->avatar
+                ? asset('storage/' . $profile->avatar)
+                : null,
             'overview' => (isset($profile->bio) && trim($profile->bio) !== '')
                 ? $profile->bio
                 : ($user->introduction ?? ''),

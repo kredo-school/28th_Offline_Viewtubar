@@ -54,6 +54,9 @@ class CreatorPageController extends Controller
             'profile_image' => !empty($profile->avatar)
                 ? asset('storage/' . $profile->avatar)
                 : null,
+            'hero_image' => $profile && $profile->hero_image
+                ? asset('storage/' . $profile->hero_image)
+                : null,
             'overview' => (isset($profile->bio) && trim($profile->bio) !== '')
                 ? $profile->bio
                 : '',

@@ -16,26 +16,13 @@ class ProfileController extends Controller
         $user = auth()->user();
         $profile = CreatorProfile::where('user_id', $user->id)->first();
 
-        // $followingCountNum = Schema::hasTable('follows')
-        //     ? DB::table('follows')->where('follower_id', $user->id)->count()
-        //     : 0;
+        $followingCountNum = Schema::hasTable('follows')
+            ? DB::table('follows')->where('follower_id', $user->id)->count()
+            : 0;
 
-        // $followersCountNum = Schema::hasTable('follows')
-        //     ? DB::table('follows')->where('following_id', $user->id)->count()
-        //     : 0;
-
-        $followingCountNum = 0;
-        $followersCountNum = 0;
-
-        if (Schema::hasTable('follows')) {
-            $user->loadCount([
-                'followings', // $user->followings_count
-                'followers',  // $user->followers_count
-            ]);
-
-            $followingCountNum = $user->followings_count;
-            $followersCountNum = $user->followers_count;
-        }
+        $followersCountNum = Schema::hasTable('follows')
+            ? DB::table('follows')->where('following_id', $user->id)->count()
+            : 0;
 
         // 最近チェックしたクリエイター（最新4件）
         $recentCreators = [];

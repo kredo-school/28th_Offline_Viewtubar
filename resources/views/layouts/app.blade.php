@@ -607,7 +607,62 @@
             color:#38bdf8 !important;
         }
 
+        /* ホーム内の白いカードをダークグレーにする */
+        body.dark-mode .vt-mypage-wrap .bg-white,
+        body.dark-mode .vt-mypage-wrap .card,
+        body.dark-mode .vt-follow.grid,
+        body.dark-mode .vt-section.mt-4{
+            background-color:#1e293b !important;
+            border-color:#334155 !important;
+            color:#f8fafc !important;
+        }
+
+        /* 1. フォロー中のハート（いいね）アイコンをピンク/赤にする */
+        body.dark-mode main a.vt-follow-card i.bi-heart-fill,
+        body.dark-mode main a.vt-follow-card i.bi-heart {
+            color: #f43f5e !important; /* ピンク系の赤 */
+        }
+
+        /* 2. 名前の横の公式バッジを鮮やかな青にする */
+        body.dark-mode main .vt-profile-banner i,
+        body.dark-mode main .vt-profile-banner svg,
+        body.dark-mode main i.bi-patch-check-fill {
+            color: #38bdf8 !important; /* 鮮やかな水色/青 */
+        }
+
+        /* 3. （おまけ）フォロー中・フォロワー数の白いカードもダークグレーにする */
+        body.dark-mode main a.vt-follow-card,
+        body.dark-mode main .vt-follow-card {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;    
+        }
+        
+        /* 1. 「フォロー中」「フォロワー数」のカード内の文字を明るくしてくっきり見せる */
+        body.dark-mode main a.vt-follow-card,
+        body.dark-mode main a.vt-follow-card div,
+        body.dark-mode main a.vt-follow-card span,
+        body.dark-mode main a.vt-follow-card strong {
+            color: #f8fafc !important; /* 白に近い明るい文字色 */
+        }
+
+        /* 「フォロー中」「フォロワー数」のラベル文字だけ少し落ち着いたグレーにしたい場合（任意） */
+        body.dark-mode main a.vt-follow-card .text-muted {
+            color: #cbd5e1 !important;
+        }
+
+        /* 2. 「最近チェックしたクリエイター」の白い枠をダークグレーにして、文字を見やすくする */
+        body.dark-mode main .vt-history-card {
+            background-color: #1e293b !important; /* フォロー中と同じダークグレー */
+            border: 1px solid #334155 !important; /* さりげない枠線 */
+            color: #cbd5e1 !important;            /* 読みやすい明るいグレー文字 */
+        }
+        
         /* プロフィール編集、チャット、お知らせなどの白い背景をダーク化 */
+        body.dark-mode .vt-mypage-wrap{
+            background:#0f172a !important;
+            color:#f8fafc !important;
+        }
         body.dark-mode main .bg-white,
         body.dark-mode main .bg-light,
         body.dark-mode main .card,
@@ -619,6 +674,78 @@
             background-color:#1e293b !important;
             border-color: #334155 !important;
             color:#f1f5f9 !important;  
+        }
+
+        /* 全て既読にする */
+        body.dark-mode .vt-notif-header form {
+            background-color: transparent !important;
+            border: none !important;
+        }
+
+        /* ボタン自体の見た目 */
+        body.dark-mode .vt-mark-read-btn {
+            background-color: #1e293b !important;
+            border: 1px solid #334155 !important;
+            color: #cbd5e1 !important;
+            border-radius: 9999px !important;
+            padding: 6px 14px !important;
+        }
+
+        body.dark-mode .vt-mark-read-btn:hover {
+            background-color: #334155 !important;
+            color: #f8fafc !important;
+        }        
+
+        /* design theme の3つのカード＆プロフィール画像の枠 */
+        body.dark-mode .vt-theme-box {
+            background: #1e293b !important;
+            border-color: #475569 !important;
+            color: #f8fafc !important;
+        }
+            .dark-mode .profile-image-box{
+            background-color:#1e293b !important;
+            border-color:#475569 !important;
+            color:#f8fafc !important;
+        }
+
+        /* 選択中のテーマカード */
+        body.dark-mode .vt-theme-option input[type="radio"]:checked + .vt-theme-box {
+            border-color: #38bdf8 !important; /* 明るい水色の枠線 */
+            background-color: #1e3a5f !important; /* 背景もほんのり青っぽくする */
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3), 
+                        0 0 18px rgba(56, 189, 248, 0.65) !important; /* 水色の光（グロー効果） */
+        }
+        /* ソロ、グループの文字をはっきり */
+        .dark-mode .vt-style-toggle,
+        .dark-mode .form-check-label{
+            background-color:#1e293b !important;
+            border-color:#475569 !important;
+            color:#f8fafc !important;
+        }
+
+        /* カテゴリーやURL入力欄 */
+        .dark-mode .vt-input,
+        .dark-mode .form-select{
+            background-color:#1e293b !important;
+            border-color:#475569 !important;
+            color:#f8fafc !important;
+        }
+        .dark-mode .vt-select-square{
+            background-color:#1e293b !important;
+            border-color:#475569 !important;
+            color:#f8fafc !important;
+        }
+
+        /* 薄く見えない文字を濃くはっきり */
+        .dark-mode .form-control::placeholder{
+            color:#94a3b8 !important;
+        }
+
+        /* 画像枠のiconやmainの薄い背景 */
+        .dark-mode .vt-avatar-box,
+        .dark-mode .main-preview-box{
+            background-color:#334155 !important;
+            color:#e2e8f0 !important;
         }
 
         /*　外側の不自然な白い枠線を消す */
@@ -759,17 +886,33 @@
             color: inherit;
         }
 
-        /*　ログアウト  */
+        /* ログアウト（通常時） */
         body.dark-mode a[href*="logout"],
         body.dark-mode button[type="submit"]:has(.bi-box-arrow-right),
         body.dark-mode form[action*="logout"] button,
         body.dark-mode form[action*="logout"] i,
+        body.dark-mode form[action*="logout"] span,
         body.dark-mode .text-danger,
         body.dark-mode .text-danger i {
             color: #f87171 !important;
             background-color: transparent !important;
         }
 
+        /* ログアウト（カーソルを置いた時：ホバー時） */
+        body.dark-mode a[href*="logout"]:hover,
+        body.dark-mode button[type="submit"]:has(.bi-box-arrow-right):hover,
+        body.dark-mode form[action*="logout"] button:hover {
+            background-color: rgba(248, 113, 113, 0.15) !important; /* うっすら赤い背景 */
+            border-radius: 12px;
+        }
+
+        /* ホバーした時の文字とアイコンの色を少しはっきりさせる */
+        a[href*="logout"]:hover i,
+        a[href*="logout"]:hover span,
+        form[action*="logout"] button:hover i,
+        form[action*="logout"] button:hover span {
+            color: #fca5a5 !important; /* 少し明るい赤 */
+        }
     </style>
 </head>
 

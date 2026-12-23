@@ -653,31 +653,25 @@
 
                             @if (!empty($creator->news))
                                 <ul class="vt-news-list mb-0">
-                                    @foreach ($creator->news as $index => $item)
+                                    @foreach ($creator->news as $item)
                                         <li class="d-flex align-items-center justify-content-between gap-2">
                                             <div>
-                                                @if (!empty($item['date']))
-                                                    <span class="vt-news-date">{{ $item['date'] }}</span>
-                                                @endif
+                                            @if (!empty($item['date']))
+                                                <span class="vt-news-date">{{ $item['date'] }}</span>
+                                            @endif
                                                 <span>{{ $item['text'] ?? $item }}</span>
                                             </div>
-
                                             @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
                                                 <div class="d-flex align-items-center gap-1 flex-shrink-0">
                                                     <button type="button" class="btn btn-sm btn-outline-secondary"
                                                         data-bs-toggle="modal"
-                                                        data-bs-target="#editNewsModal-{{ $item['id'] }}">
-                                                        編集
-                                                    </button>
-
+                                                        data-bs-target="#editNewsModal-{{ $item['id'] }}">編集</button>
                                                     <form method="POST"
                                                         action="{{ route('creators.news.destroy', [$creator->id, $item['id']]) }}"
                                                         onsubmit="return confirm('この新着情報を削除しますか？');">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                            削除
-                                                        </button>
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">削除</button>
                                                     </form>
                                                 </div>
                                             @endif
@@ -707,7 +701,7 @@
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h2 class="vt-section-title mb-0">
                                     <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
-                                    スケジュール
+                                    SCHEDULE
                                 </h2>
                                 <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
                             </div>
@@ -882,7 +876,6 @@
             </div>
         </div>
     </div>
-    
     {{-- 編集modal --}}
     @if (!empty($creator->news) && auth()->check() && (int) auth()->id() === (int) $creator->id)
         @foreach ($creator->news as $index => $item)

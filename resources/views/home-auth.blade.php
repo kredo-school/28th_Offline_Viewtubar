@@ -590,7 +590,7 @@
                 display: none;
             }
 
-            .vt-left-nav > div {
+            .vt-left-nav>div {
                 min-width: 0;
             }
 
@@ -601,7 +601,7 @@
                 scrollbar-width: thin;
             }
 
-            .vt-nav-list > li {
+            .vt-nav-list>li {
                 flex: 0 0 auto;
             }
 
@@ -610,7 +610,7 @@
                 padding: 9px 10px;
             }
 
-            .vt-left-nav > form {
+            .vt-left-nav>form {
                 margin-top: 4px !important;
             }
 
@@ -816,7 +816,7 @@
 
                     <div class="container position-relative" style="z-index: 1;">
                         <div class="row align-items-center g-4">
-                            <div class="col-lg-10">
+                            <div class="col-lg-8">
                                 <span class="badge rounded-pill banner-badge mb-3 px-3 py-2" lang="en">FIND YOUR
                                     PEOPLE</span>
                                 <h1 class="h1 fw-bold mb-3"
@@ -937,21 +937,19 @@
                                         : $catName ?? '未分類')
                                     : $copy['uncategorized'] ?? '未分類';
 
-                                $imageName = is_array($creator)
-                                    ? $creator['image'] ?? ($creator['avatar'] ?? null)
-                                    : $creator->image ?? ($creator->avatar ?? null);
-                                $imagePath = !empty($imageName) ? 'images/' . ltrim($imageName, '/') : null;
+                                $imageUrl = !empty($creator->hero_image)
+                                    ? asset('storage/' . $creator->hero_image)
+                                    : null;
                             @endphp
                             <div class="col">
                                 <article class="card creator-card h-100">
-                                    @if ($imagePath && is_file(public_path($imagePath)))
-                                        <img src="{{ asset($imagePath) }}" alt="{{ $creator->account_name }}"
+                                    @if ($imageUrl)
+                                        <img src="{{ $imageUrl }}" alt="{{ $creator->account_name }}"
                                             class="card-img-top object-fit-cover" style="height: 165px;">
                                     @else
                                         <div class="d-grid align-items-center text-center text-white"
                                             style="height: 165px; background: linear-gradient(135deg, #60a5fa, #38bdf8);"
                                             aria-hidden="true">
-                                            <span class="fw-bold fs-5">{{ $categoryLabel }}</span>
                                         </div>
                                     @endif
 
@@ -961,11 +959,9 @@
                                             </h3>
                                             <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
                                         </div>
-                                        
                                         @if (!empty($creator->bio))
                                             <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
                                         @endif
-
                                         <a href="{{ route('users.show', $creator->user_id ?? ($creator->id ?? 1)) }}"
                                             class="btn btn-visit-site w-100 mt-auto d-flex justify-content-between align-items-center px-3 py-2">
                                             <span>{{ $copy['view_profile'] }}</span>
