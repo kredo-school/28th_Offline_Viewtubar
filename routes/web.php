@@ -70,4 +70,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/messages', 'messages')->name('messages');
         Route::get('/users', 'users')->name('users');
     });
-});
+}); 
