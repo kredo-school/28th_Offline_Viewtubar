@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CreatorNews;
 use App\Models\CreatorProfile;
+use App\Models\CreatorSchedule;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
@@ -35,6 +36,35 @@ class UserController extends Controller
         ])
         ->all();
 
+        $schedules = CreatorSchedule::where('user_id', $user->id)
+            ->orderBy('scheduled_on')
+            ->orderBy('id')
+            ->get();
+
+        $scheduleDate = \Carbon\Carbon::create(
+            (int) request('year', now()->year),
+            (int) request('month', now()->month),
+            1
+        );
+
+        $calendarSchedules = $schedules
+            ->filter(fn ($row) =>
+                $row->scheduled_on->year === $scheduleDate->year
+                && $row->scheduled_on->month === $scheduleDate->month
+            )
+            ->groupBy(fn ($row) => $row->scheduled_on->day)
+            ->map(fn ($rows) => $rows->map(fn ($row) => [
+                'id' => $row->id,
+                'type' => $row->type,
+                'title' => $row->label,
+                'date' => $row->scheduled_on->format('Y-m-d'),
+                'time' => $row->scheduled_time
+                    ? substr((string) $row->scheduled_time, 0, 5)
+                    : '',
+                'description' => $row->description ?? '',
+            ])->values()->all())
+            ->all();
+
         // 追加：新着情報（空なら []）
         $creator = (object) [
             'id' => $user->id,
@@ -50,9 +80,10 @@ class UserController extends Controller
                 ? $profile->bio
                 : ($user->introduction ?? ''),
            'news' => $news,
-            'schedule_year' => 2026,
-            'schedule_month' => 12,
+            'schedule_year' => $scheduleDate->year,
+            'schedule_month' => $scheduleDate->month,
             'schedule_events' => [],
+            'calendar_schedules' => $calendarSchedules,
             'videos' => [],
             'youtube_url' => $profile->youtube_url ?? 'https://www.youtube.com/',
             'x_url' => $profile->x_url ?? 'https://x.com/',

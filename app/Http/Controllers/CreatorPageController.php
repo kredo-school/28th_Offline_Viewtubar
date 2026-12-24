@@ -41,15 +41,49 @@ class CreatorPageController extends Controller
             ])
             ->all();
 
+        $schedules = CreatorSchedule::where('user_id', $id)
+            ->orderBy('scheduled_on')
+            ->orderBy('id')
+            ->get();
+
+        $scheduleYear = (int) request('year', now()->year);
+        $scheduleMonth = (int) request('month', now()->month);
+
+        $scheduleEvents = $schedules->map(fn ($row) => [
+            'id' => $row->id,
+            'date' => optional($row->scheduled_on)->format('Y-m-d') ?? '',
+            'type' => $row->type,
+            'title' => $row->label,
+            'time' => $row->scheduled_time
+                ? substr((string) $row->scheduled_time, 0, 5)
+                : '',
+            'description' => $row->description ?? '',
+        ])->all();
+
+        $calendarSchedules = $schedules
+            ->filter(fn ($row) =>
+                $row->scheduled_on->year === $scheduleYear
+                && $row->scheduled_on->month === $scheduleMonth
+            )
+            ->groupBy(fn ($row) => $row->scheduled_on->day)
+            ->map(fn ($rows) => $rows->map(fn ($row) => [
+                'id' => $row->id,
+                'type' => $row->type,
+                'title' => $row->label,
+                'date' => $row->scheduled_on->format('Y-m-d'),
+                'time' => $row->scheduled_time
+                    ? substr((string) $row->scheduled_time, 0, 5)
+                    : '',
+                'description' => $row->description ?? '',
+            ])->values()->all())
+            ->all();
+            
         $creator = (object) [
             'id' => $id,
             'account_name' => $profile->account_name ?? 'ピクセルクラブ',
             'category_name' => 'ゲーム',
             'design_theme' => $theme,
             'catchphrase' => '好きが、つながる。次の企画が、生まれる。',
-            'hero_image' => !empty($profile->hero_image)
-                ? asset('storage/' . $profile->hero_image)
-                : null,
             // ★ ここに追加（avatar を profile_image として渡す）
             'profile_image' => !empty($profile->avatar)
                 ? asset('storage/' . $profile->avatar)
@@ -62,9 +96,11 @@ class CreatorPageController extends Controller
                 : '',
             'news' => $news,
 
-            'schedule_year' => 2026,
-            'schedule_month' => 12,
+            'schedule_year' => $scheduleYear,
+            'schedule_month' => $scheduleMonth,
             'schedule_events' => [],
+            'calendar_schedules' => $calendarSchedules,
+            'schedules' => $scheduleEvents,
             'videos' => [
                 [
                     'title' => '【マイクラ】みんなで魔王を倒せ！【日常組】',
@@ -143,6 +179,88 @@ class CreatorPageController extends Controller
             ->route('creators.show', $creatorId)
             ->with('status', '新着情報を追加しました。');
     }
+
+    // スケジュールの追加処理
+    public function storeSchedule(Request $request, $creatorId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $validated = $request->validate([
+            'date' => ['required', 'date'],
+            'type' => ['required', 'in:game,live,radio,event,annivers,other'],
+            'title' => ['required', 'string', 'max:255'],
+            'time' => ['nullable', 'date_format:H:i'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        CreatorSchedule::create([
+            'user_id' => (int) $creatorId,
+            'scheduled_on' => $validated['date'],
+            'type' => $validated['type'],
+            'label' => $validated['title'],
+            'scheduled_time' => $validated['time'] ?? null,
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('creators.show', [
+                'creator' => $creatorId,
+                'year' => (int) $request->input('year', now()->year),
+                'month' => (int) $request->input('month', now()->month),
+            ])
+            ->with('status', 'スケジュールを追加しました。');
+    }
+
+    // スケジュールの更新処理
+    public function updateSchedule(Request $request, $creatorId, $scheduleId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $validated = $request->validate([
+            'date' => ['required', 'date'],
+            'type' => ['required', 'in:game,live,radio,event,annivers,other'],
+            'title' => ['required', 'string', 'max:255'],
+            'time' => ['nullable', 'date_format:H:i'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $item = CreatorSchedule::where('user_id', (int) $creatorId)
+            ->findOrFail($scheduleId);
+
+        $item->update([
+            'scheduled_on' => $validated['date'],
+            'type' => $validated['type'],
+            'label' => $validated['title'],
+            'scheduled_time' => $validated['time'] ?? null,
+            'description' => $validated['description'] ?? null,
+        ]);
+
+        return redirect()
+            ->route('creators.show', [
+                'creator' => $creatorId,
+                'year' => (int) $request->input('year', now()->year),
+                'month' => (int) $request->input('month', now()->month),
+            ])
+            ->with('status', 'スケジュールを更新しました。');
+    }
+
+    // スケジュールの削除処理
+    public function destroySchedule(Request $request, $creatorId, $scheduleId)
+    {
+        abort_unless((int) Auth::id() === (int) $creatorId, 403);
+
+        $item = CreatorSchedule::where('user_id', (int) $creatorId)->findOrFail($scheduleId);
+        $item->delete();
+
+        return redirect()
+            ->route('creators.show', [
+                'creator' => $creatorId,
+                'year' => (int) $request->input('year', now()->year),
+                'month' => (int) $request->input('month', now()->month),
+            ])
+            ->with('status', 'スケジュールを削除しました。');
+    }
+
     // 新着情報の更新処理
     public function updateNews(Request $request, $creatorId, $newsId)
     {

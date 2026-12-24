@@ -28,12 +28,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/creators/{creator}/follow', [CreatorPageController::class, 'follow'])->name('creators.follow');
     Route::delete('/creators/{creator}/follow', [CreatorPageController::class, 'unfollow'])->name('creators.unfollow');
     Route::get('/creators/{creator}/studio', [CreatorPageController::class, 'studio'])->name('creators.studio');
-    // 新着情報・スケジュールのmodal
-    Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
-    // 新着情報・スケジュールのmodal
+
+    // 新着情報 modal
     Route::post('/creators/{creator}/news', [CreatorPageController::class, 'storeNews'])->name('creators.news.store');
     Route::patch('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'updateNews'])->name('creators.news.update');
     Route::delete('/creators/{creator}/news/{newsId}', [CreatorPageController::class, 'destroyNews'])->name('creators.news.destroy');
+
+    // スケジュール modal
+    Route::post('/creators/{creator}/schedules', [CreatorPageController::class, 'storeSchedule'])->name('creators.schedules.store');
+    Route::patch('/creators/{creator}/schedules/{scheduleId}', [CreatorPageController::class, 'updateSchedule'])->name('creators.schedules.update');
+    Route::delete('/creators/{creator}/schedules/{scheduleId}', [CreatorPageController::class, 'destroySchedule'])->name('creators.schedules.destroy');
 
     Route::controller(CreatorProfileController::class)->group(function () {
         Route::get('/profile/edit', 'edit')->name('profile.edit');
