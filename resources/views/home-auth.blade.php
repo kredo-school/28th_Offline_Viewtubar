@@ -489,42 +489,73 @@
             padding: 20px 16px 48px;
             color: #0f172a;
         }
-
+/*変更*/
         .vt-mypage-shell {
             max-width: 1220px;
             margin: 0 auto;
             display: grid;
             grid-template-columns: 220px 1fr;
             gap: 20px;
-            /* 左右のカラムの高さを揃える */
-            align-items: stretch;
+            align-items: start;
+            transition: grid-template-columns 0.25s ease;
         }
 
-        /* 左サイドバー（ViewTubarネイビー） */
+        .vt-mypage-shell.is-collapsed {
+            grid-template-columns: 72px 1fr;
+        }
+
+        /* 左サイドバー（ViewTubarネイビー） ここを変更*/
         .vt-left-nav {
             position: sticky;
-            top: 90px;
-            align-self: start;
+            top: 76px;
+            height: calc(100vh - 96px); /* 画面の高さから上下の余白を引いた分いっぱいまで伸ばす*/
             background: #1e3a5f;
             color: #ffffff;
             border-radius: 18px;
-            padding: 18px 12px;
+            padding: 16px 12px;
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 540px;
+            overflow: hidden;
         }
 
-        .vt-brand-box {
+        /* ロゴの代わりに置く折りたたみボタンの行 */
+        .vt-toggle-header {
             display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 4px 10px 18px;
-            font-weight: 800;
-            font-size: 1.05rem;
+            justify-content: flex-start;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            margin-bottom: 12px;
+        }
+        .vt-toggle-btn i {
+            font-size: 1.25rem;
+        }
+
+        .vt-mypage-shell.is-collapsed .vt-toggle-header {
+            justify-content: center;
+        }
+
+        .vt-toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #e2e8f0;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .vt-toggle-btn:hover {
+            background: rgba(56, 189, 248, 0.35);
+            color: #ffffff;
+        }
+        .vt-toggle-btn i {
+            font-size: 1.25rem;
         }
 
         .vt-nav-list {
@@ -539,20 +570,23 @@
         .vt-nav-link {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             padding: 10px 12px;
             border-radius: 12px;
             color: #e2e8f0;
             text-decoration: none;
             font-size: 0.9rem;
             font-weight: 600;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         }
 
+        /* カーソルを乗せた時に水色に明るく光る演出 */
         .vt-nav-link:hover,
         .vt-nav-link.is-active {
-            background: rgba(56, 189, 248, 0.2);
+            background: rgba(56, 189, 248, 0.28);
             color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
         }
 
         .vt-logout-btn {
@@ -562,18 +596,40 @@
             color: #fca5a5;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             padding: 10px 12px;
             border-radius: 12px;
             font-size: 0.88rem;
             font-weight: 700;
             cursor: pointer;
             text-align: left;
+            white-space: nowrap;
         }
 
         .vt-logout-btn:hover {
-            background: rgba(248, 113, 113, 0.12);
+            background: rgba(248, 113, 113, 0.15);
+            box-shadow: 0 0 12px rgba(248, 113, 113, 0.25);
         }
+
+        .vt-nav-link i,
+        .vt-logout-btn i {
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        /* 畳んだ時に文字（span）を消してアイコンだけにする */
+        .vt-mypage-shell.is-collapsed .vt-nav-link,
+        .vt-mypage-shell.is-collapsed .vt-logout-btn {
+            justify-content: center;
+            padding: 10px 0;
+        }
+
+
+        .vt-mypage-shell.is-collapsed .vt-nav-link span,
+        .vt-mypage-shell.is-collapsed .vt-logout-btn span {
+            display: none;
+        }
+
 
         @media (max-width: 991.98px) {
             .vt-mypage-shell {
@@ -585,8 +641,8 @@
                 min-height: 0;
                 padding: 10px;
             }
-
-            .vt-brand-box {
+            /*変更*/
+            .vt-toggle-header {
                 display: none;
             }
 
@@ -707,26 +763,29 @@
     </header>
 
     <div class="vt-mypage-wrap">
-        <div class="vt-mypage-shell">
+        {{--変更--}}
+        <div class="vt-mypage-shell" id="vtSidebarShell">
             {{-- 左ナビゲーション --}}
             <aside class="vt-left-nav" aria-label="サイドメニュー">
                 <div>
-                    <div class="vt-brand-box">
-                        <x-logo :dark="true" size="sm" />
+                    <div class="vt-toggle-header">
+                        <button type="button" id="vtSidebarToggleBtn" class="vt-toggle-btn" title="メニューを開閉">
+                            <i class="bi bi-layout-sidebar-inset" id="vtSidebarToggleIcon"></i>
+                        </button>
                     </div>
 
                     <ul class="vt-nav-list">
                         <li>
-                            <a href="{{ route('home') }}"
-                                class="vt-nav-link {{ request()->routeIs('home') ? 'is-active' : '' }}">
-                                <i class="bi bi-house-door" aria-hidden="true"></i>
-                                <span>ホーム</span>
+                             <a href="{{ route('profile.index') }}" 
+                                class="vt-nav-link" title="マイページ">
+                                <i class="bi bi-person" aria-hidden="true"></i>
+                                <span>マイページ</span>
                             </a>
                         </li>
 
                         <li>
                             <a href="{{ route('notifications.index') }}"
-                                class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}">
+                                class="vt-nav-link {{ request()->routeIs('notifications.*') ? 'is-active' : '' }}" title="お知らせ">
                                 <i class="bi bi-bell" aria-hidden="true"></i>
                                 <span>お知らせ</span>
                             </a>
@@ -734,21 +793,21 @@
 
                         <li>
                             <a href="{{ route('messages.index') }}"
-                                class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
+                                class="vt-nav-link {{ request()->routeIs('messages.*') ? 'is-active' : '' }}" title="チャット">
                                 <i class="bi bi-chat-dots" aria-hidden="true"></i>
                                 <span>チャット</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('creators.show', ['creator' => auth()->id()]) }}"
-                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}">
+                                class="vt-nav-link {{ request()->routeIs('creators.show') ? 'is-active' : '' }}" title="ウェブサイトを見る">
                                 <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                                 <span>ウェブサイトを見る</span>
                             </a>
                         </li>
                         {{-- モーダル起動用のボタン --}}
                         <li>
-                            <a href="{{ route('profile.edit') }}" class="vt-nav-link">
+                            <a href="{{ route('profile.edit') }}" class="vt-nav-link" title="プロフィール編集">
                                 <i class="bi bi-pencil-square" aria-hidden="true"></i>
                                 <span>プロフィール編集</span>
                             </a>
@@ -759,14 +818,14 @@
                 @if (\Illuminate\Support\Facades\Route::has('logout'))
                     <form method="POST" action="{{ route('logout') }}" class="mt-4">
                         @csrf
-                        <button type="submit" class="vt-logout-btn">
+                        <button type="submit" class="vt-logout-btn" title="ログアウト">
                             <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                             <span>ログアウト</span>
                         </button>
                     </form>
                 @endif
             </aside>
-            <div>
+            <div class="min-w-0">
 
                 <!-- banner -->
                 <section class="banner py-5" aria-label="{{ $copy['intro'] }}">
@@ -816,7 +875,7 @@
 
                     <div class="container position-relative" style="z-index: 1;">
                         <div class="row align-items-center g-4">
-                            <div class="col-lg-10">
+                            <div class="col-lg-8">
                                 <span class="badge rounded-pill banner-badge mb-3 px-3 py-2" lang="en">FIND YOUR
                                     PEOPLE</span>
                                 <h1 class="h1 fw-bold mb-3"
@@ -827,29 +886,6 @@
                                     {{ $copy['intro_text'] }}
                                 </p>
                             </div>
-
-                            {{-- 新規登録ボタン --}}
-                            {{-- <div class="col-lg-4">
-                    <div class="glass-card p-4 text-dark">
-                        <p class="fw-bold mb-1 fs-6">{{ $copy['creator_title'] }}</p>
-                        <p class="small mb-3" style="color: #1e293b;">
-                            {{ $copy['template_text'] }}
-                        </p>
-
-                        @if (\Illuminate\Support\Facades\Route::has('register'))
-                            <a href="{{ route('register') }}"
-                                class="btn btn-banner-cta w-100 d-flex justify-content-between align-items-center">
-                                <span>{{ $copy['create_site'] }}</span>
-                                <span aria-hidden="true">→</span>
-                            </a>
-                        @else
-                            <button type="button" class="btn btn-banner-cta w-100" disabled>
-                                {{ $copy['create_site'] }}
-                            </button>
-                        @endif
-                    </div>
-                </div> --}}
-
                         </div>
                     </div>
                 </section>
@@ -959,12 +995,10 @@
                                             </h3>
                                             <span class="badge-category flex-shrink-0">{{ $categoryLabel }}</span>
                                         </div>
-
                                         @if (!empty($creator->bio))
                                             <p class="card-text small text-secondary mb-3">{{ $creator->bio }}</p>
                                         @endif
-
-                                        <a href="{{ route('users.show', $creator->user_id ?? ($creator->id ?? 1)) }}"
+                                        <a href="{{ route('creators.visit', $creator->user_id ?? ($creator->id ?? 1)) }}"
                                             class="btn btn-visit-site w-100 mt-auto d-flex justify-content-between align-items-center px-3 py-2">
                                             <span>{{ $copy['view_profile'] }}</span>
                                             <i class="bi bi-arrow-right text-primary"></i>
@@ -978,8 +1012,22 @@
             </div>
         </div>
     </div>
-
 </body>
+
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const shell = document.getElementById('vtSidebarShell');
+            const toggleBtn = document.getElementById('vtSidebarToggleBtn');
+
+            if (shell && toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    shell.classList.toggle('is-collapsed');
+                });
+            }
+        });
+    </script>
+</body>
+
 
 </html>
 {{-- @endsection --}}

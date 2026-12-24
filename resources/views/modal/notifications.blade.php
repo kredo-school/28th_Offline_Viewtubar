@@ -458,7 +458,7 @@
                 {{-- ログアウト --}}
                 <div>
                     @if (\Illuminate\Support\Facades\Route::has('logout'))
-                        <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                        <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="vt-logout-btn">
                                 <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
