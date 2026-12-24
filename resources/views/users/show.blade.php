@@ -96,7 +96,9 @@
         $firstDayOfWeek = (int) \Carbon\Carbon::create($year, $month, 1)->dayOfWeek;
         $daysInMonth = \Carbon\Carbon::create($year, $month, 1)->daysInMonth;
         $events = $creator->schedule_events ?? [];
+        $calendarSchedules = $creator->calendar_schedules ?? [];
         $videos = $creator->videos ?? [];
+        $currentMonth = \Carbon\Carbon::create($year, $month, 1);
     @endphp
 
     <style>
@@ -346,6 +348,8 @@
         }
 
         .vt-event-tag {
+            border: 0;
+            cursor: pointer;
             margin-top: 2px;
             font-size: 0.65rem;
             line-height: 1.2;
@@ -357,6 +361,18 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .vt-event-tag--game { background-color: #e75a9e; }
+        .vt-event-tag--live { background-color: #ef4444; }
+        .vt-event-tag--radio { background-color: #0ea5e9; }
+        .vt-event-tag--event { background-color: #eab308; color: #172554; }
+        .vt-event-tag--annivers { background-color: #a855f7; }
+        .vt-event-tag--other { background-color: #64748b; }
+
+        .vt-event-tag:focus-visible {
+            outline: 2px solid var(--vt-ink);
+            outline-offset: 2px;
         }
 
         /* 4. VIDEO カルーセル */
@@ -786,7 +802,15 @@
                                             aria-hidden="true"></i></span>
                                     スケジュール
                                 </h2>
-                                <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                        href="{{ route('users.show', ['user' => $user->id, 'year' => $currentMonth->copy()->subMonth()->year, 'month' => $currentMonth->copy()->subMonth()->month]) }}"
+                                        aria-label="前月"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                                    <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
+                                    <a class="btn btn-sm btn-outline-primary"
+                                        href="{{ route('users.show', ['user' => $user->id, 'year' => $currentMonth->copy()->addMonth()->year, 'month' => $currentMonth->copy()->addMonth()->month]) }}"
+                                        aria-label="翌月"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                                </div>
                             </div>
 
                             <div class="vt-calendar-grid" role="table"
@@ -805,17 +829,81 @@
 
                                 @for ($day = 1; $day <= $daysInMonth; $day++)
                                     @php
+                                        $daySchedules = $calendarSchedules[$day] ?? [];
                                         $eventLabel = $events[$day] ?? null;
+                                        $hasSchedule = count($daySchedules) > 0 || $eventLabel;
                                     @endphp
-                                    <div class="vt-calendar-day {{ $eventLabel ? 'has-event' : '' }}">
+                                    <div class="vt-calendar-day {{ $hasSchedule ? 'has-event' : '' }}">
                                         <span>{{ $day }}</span>
-                                        @if ($eventLabel)
+                                        @if (count($daySchedules))
+                                            @foreach ($daySchedules as $schedule)
+                                                @php
+                                                    $scheduleType = $schedule['type'] ?? 'other';
+                                                    $typeLabels = [
+                                                        'game' => 'ゲーム配信',
+                                                        'live' => 'LIVE',
+                                                        'radio' => 'ラジオ',
+                                                        'event' => 'イベント',
+                                                        'annivers' => '記念日',
+                                                        'other' => 'その他',
+                                                    ];
+                                                    $typeLabel = $typeLabels[$scheduleType] ?? 'その他';
+                                                @endphp
+                                                <button type="button"
+                                                    class="vt-event-tag vt-event-tag--{{ array_key_exists($scheduleType, $typeLabels) ? $scheduleType : 'other' }}"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#userScheduleDetailModal-{{ $schedule['id'] }}"
+                                                    aria-label="{{ $typeLabel }}の予定詳細を表示">
+                                                    {{ $typeLabel }}
+                                                </button>
+                                            @endforeach
+                                        @elseif ($eventLabel)
                                             <span class="vt-event-tag"
                                                 title="{{ $eventLabel }}">{{ $eventLabel }}</span>
                                         @endif
                                     </div>
                                 @endfor
                             </div>
+
+                            @foreach (collect($calendarSchedules)->flatten(1) as $schedule)
+                                @php
+                                    $scheduleType = $schedule['type'] ?? 'other';
+                                    $typeLabels = [
+                                        'game' => 'ゲーム配信',
+                                        'live' => 'LIVE',
+                                        'radio' => 'ラジオ',
+                                        'event' => 'イベント',
+                                        'annivers' => '記念日',
+                                        'other' => 'その他',
+                                    ];
+                                    $typeLabel = $typeLabels[$scheduleType] ?? 'その他';
+                                @endphp
+                                <div class="modal fade" id="userScheduleDetailModal-{{ $schedule['id'] }}" tabindex="-1"
+                                    aria-labelledby="userScheduleDetailModalLabel-{{ $schedule['id'] }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h2 class="modal-title fs-5" id="userScheduleDetailModalLabel-{{ $schedule['id'] }}">
+                                                    {{ $typeLabel }}
+                                                </h2>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="fw-bold mb-2">{{ $schedule['title'] }}</p>
+                                                <p class="text-muted mb-2">
+                                                    {{ \Carbon\Carbon::parse($schedule['date'])->format('Y年n月j日') }}
+                                                    @if (!empty($schedule['time']))・{{ $schedule['time'] }}@endif
+                                                </p>
+                                                @if (!empty($schedule['description']))
+                                                    <div class="text-break">{{ $schedule['description'] }}</div>
+                                                @else
+                                                    <p class="text-muted mb-0">詳細はありません。</p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>

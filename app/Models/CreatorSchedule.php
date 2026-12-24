@@ -11,7 +11,10 @@ class CreatorSchedule extends Model
     protected $fillable = [
         'user_id',
         'scheduled_on',
+        'type',
         'label',
+        'scheduled_time',
+        'description',
     ];
 
     protected $casts = [

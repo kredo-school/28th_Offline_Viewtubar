@@ -726,8 +726,15 @@
                             : $catName ?? '未分類')
                         : $copy['uncategorized'] ?? '未分類';
 
-                    $imageUrl = !empty($creator->hero_image) ? asset('storage/' . $creator->hero_image) : null;
+                    $rawHero = is_array($creator)
+                        ? ($creator['hero_image'] ?? null)
+                        : ($creator->hero_image ?? null);
+
+                    $imagePath = !empty($rawHero)
+                        ? 'storage/' . ltrim(preg_replace('#^storage/#', '', $rawHero), '/')
+                        : null;
                 @endphp
+
                 <div class="col">
                     <article class="card creator-card h-100">
                         @if ($imageUrl)

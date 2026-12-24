@@ -59,7 +59,9 @@
         $firstDayOfWeek = (int) \Carbon\Carbon::create($year, $month, 1)->dayOfWeek;
         $daysInMonth = \Carbon\Carbon::create($year, $month, 1)->daysInMonth;
         $events = $creator->schedule_events ?? [];
+        $calendarSchedules = $creator->calendar_schedules ?? [];
         $videos = $creator->videos ?? [];
+        $currentMonth = \Carbon\Carbon::create($year, $month, 1);
     @endphp
 
     <style>
@@ -280,6 +282,8 @@
         }
 
         .vt-event-tag {
+            border: 0;
+            cursor: pointer;
             margin-top: 2px;
             font-size: 0.65rem;
             line-height: 1.2;
@@ -291,6 +295,18 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        .vt-event-tag--game { background-color: #e75a9e; }
+        .vt-event-tag--live { background-color: #ef4444; }
+        .vt-event-tag--radio { background-color: #0ea5e9; }
+        .vt-event-tag--event { background-color: #eab308; color: #172554; }
+        .vt-event-tag--annivers { background-color: #a855f7; }
+        .vt-event-tag--other { background-color: #64748b; }
+
+        .vt-event-tag:focus-visible {
+            outline: 2px solid var(--vt-ink);
+            outline-offset: 2px;
         }
 
         /* 4. VIDEO カルーセル（中央に1枚ずつ表示） */
@@ -692,7 +708,7 @@
                             <div class="d-flex justify-content-end mb-2">
                                 <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
                                     data-bs-toggle="modal" data-bs-target="#addScheduleModal">
-                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>追加・変更
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>追加
                                 </button>
                             </div>
                         @endif
@@ -703,7 +719,15 @@
                                     <span class="vt-section-badge"><i class="bi bi-calendar3" aria-hidden="true"></i></span>
                                     SCHEDULE
                                 </h2>
-                                <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                        href="{{ route('creators.show', ['creator' => $creator->id, 'year' => $currentMonth->copy()->subMonth()->year, 'month' => $currentMonth->copy()->subMonth()->month]) }}"
+                                        aria-label="前月"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                                    <span class="fw-bold text-primary">{{ $year }}年 {{ $month }}月</span>
+                                    <a class="btn btn-sm btn-outline-primary"
+                                        href="{{ route('creators.show', ['creator' => $creator->id, 'year' => $currentMonth->copy()->addMonth()->year, 'month' => $currentMonth->copy()->addMonth()->month]) }}"
+                                        aria-label="翌月"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                                </div>
                             </div>
 
                             {{-- ここから下はそのまま --}}
@@ -723,16 +747,99 @@
                                 @endfor
 
                                 @for ($day = 1; $day <= $daysInMonth; $day++)
-                                    @php $eventLabel = $events[$day] ?? null; @endphp
-                                    <div class="vt-calendar-day {{ $eventLabel ? 'has-event' : '' }}">
+                                    @php
+                                        $daySchedules = $calendarSchedules[$day] ?? [];
+                                        $eventLabel = $events[$day] ?? null;
+                                        $hasSchedule = count($daySchedules) > 0 || $eventLabel;
+                                    @endphp
+                                    <div class="vt-calendar-day {{ $hasSchedule ? 'has-event' : '' }}">
                                         <span>{{ $day }}</span>
-                                        @if ($eventLabel)
+                                        @if (count($daySchedules))
+                                            @foreach ($daySchedules as $schedule)
+                                                @php
+                                                    $scheduleType = $schedule['type'] ?? 'other';
+                                                    $typeLabels = [
+                                                        'game' => 'ゲーム配信',
+                                                        'live' => 'LIVE',
+                                                        'radio' => 'ラジオ',
+                                                        'event' => 'イベント',
+                                                        'annivers' => '記念日',
+                                                        'other' => 'その他',
+                                                    ];
+                                                    $typeLabel = $typeLabels[$scheduleType] ?? 'その他';
+                                                @endphp
+                                                <button type="button"
+                                                    class="vt-event-tag vt-event-tag--{{ array_key_exists($scheduleType, $typeLabels) ? $scheduleType : 'other' }}"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#scheduleDetailModal-{{ $schedule['id'] }}"
+                                                    aria-label="{{ $typeLabel }}の予定詳細を表示">
+                                                    {{ $typeLabel }}
+                                                </button>
+                                            @endforeach
+                                        @elseif ($eventLabel)
                                             <span class="vt-event-tag"
                                                 title="{{ $eventLabel }}">{{ $eventLabel }}</span>
                                         @endif
                                     </div>
                                 @endfor
                             </div>
+
+                            @foreach (collect($calendarSchedules)->flatten(1) as $schedule)
+                                @php
+                                    $scheduleType = $schedule['type'] ?? 'other';
+                                    $typeLabels = [
+                                        'game' => 'ゲーム配信',
+                                        'live' => 'LIVE',
+                                        'radio' => 'ラジオ',
+                                        'event' => 'イベント',
+                                        'annivers' => '記念日',
+                                        'other' => 'その他',
+                                    ];
+                                    $typeLabel = $typeLabels[$scheduleType] ?? 'その他';
+                                @endphp
+                                <div class="modal fade" id="scheduleDetailModal-{{ $schedule['id'] }}" tabindex="-1"
+                                    aria-labelledby="scheduleDetailModalLabel-{{ $schedule['id'] }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h2 class="modal-title fs-5" id="scheduleDetailModalLabel-{{ $schedule['id'] }}">
+                                                    {{ $typeLabel }}
+                                                </h2>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="fw-bold mb-2">{{ $schedule['title'] }}</p>
+                                                <p class="text-muted mb-2">
+                                                    {{ \Carbon\Carbon::parse($schedule['date'])->format('Y年n月j日') }}
+                                                    @if (!empty($schedule['time']))・{{ $schedule['time'] }}@endif
+                                                </p>
+                                                @if (!empty($schedule['description']))
+                                                    <div class="text-break">{{ $schedule['description'] }}</div>
+                                                @else
+                                                    <p class="text-muted mb-0">詳細はありません。</p>
+                                                @endif
+                                            </div>
+                                            @if (auth()->check() && (int) auth()->id() === (int) $creator->id)
+                                                <div class="modal-footer">
+                                                    <form method="POST"
+                                                        action="{{ route('creators.schedules.destroy', [$creator->id, $schedule['id']]) }}"
+                                                        onsubmit="return confirm('このスケジュールを削除しますか？');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <input type="hidden" name="year" value="{{ $year }}">
+                                                        <input type="hidden" name="month" value="{{ $month }}">
+                                                        <button type="submit" class="btn btn-outline-danger">削除</button>
+                                                    </form>
+                                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                                                        data-bs-target="#editScheduleModal-{{ $schedule['id'] }}">
+                                                        編集する
+                                                    </button>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -911,4 +1018,186 @@
         @endforeach
     @endif
 
+    {{-- スケジュール 追加モーダル --}}
+    <div class="modal fade" id="addScheduleModal" tabindex="-1" aria-labelledby="addScheduleModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('creators.schedules.store', $creatorId) }}">
+                    @csrf
+                    <input type="hidden" name="year" value="{{ $year }}">
+                    <input type="hidden" name="month" value="{{ $month }}">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="addScheduleModalLabel">
+                            スケジュールを追加
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる">
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        {{-- 日付 --}}
+                        <div class="mb-3">
+                            <label for="scheduleDate" class="form-label">
+                                日付
+                            </label>
+                            <input type="date" id="scheduleDate" name="date" class="form-control"
+                                value="{{ old('date', now()->format('Y-m-d')) }}" required>
+                        </div>
+
+                        {{-- 種類 --}}
+                        <div class="mb-3">
+                            <label for="scheduleType" class="form-label">
+                                種類
+                            </label>
+                            <select id="scheduleType" name="type" class="form-select" required>
+                                <option value="" selected disabled hidden>選択してください</option>
+                                <option value="game">ゲーム配信</option>
+                                <option value="live">LIVE</option>
+                                <option value="radio">ラジオ</option>
+                                <option value="event">イベント</option>
+                                <option value="annivers">記念日</option>
+                                <option value="other">その他</option>
+                            </select>
+                        </div>
+
+                        {{-- タイトル --}}
+                        <div class="mb-3">
+                            <label for="scheduleTitle" class="form-label">
+                                タイトル
+                            </label>
+                            <input type="text" id="scheduleTitle" name="title" class="form-control"
+                                placeholder="例：マイクラ配信" value="{{ old('title') }}" required>
+                        </div>
+
+                        {{-- 時間 --}}
+                        <div class="mb-3">
+                            <label for="scheduleTime" class="form-label">
+                                時間
+                            </label>
+                            <input type="time" id="scheduleTime" name="time" class="form-control"
+                                value="{{ old('time') }}">
+                        </div>
+
+                        {{-- 詳細 --}}
+                        <div class="mb-3">
+                            <label for="scheduleDescription" class="form-label">
+                                詳細
+                            </label>
+                            <textarea id="scheduleDescription" name="description" rows="3" class="form-control"
+                                placeholder="例：20時からYouTubeで配信します">{{ old('description') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            キャンセル
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            保存する
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- スケジュール 編集モーダル --}}
+    @if (!empty($creator->schedules) && auth()->check() && (int) auth()->id() === (int) $creator->id)
+        @foreach ($creator->schedules as $item)
+            <div class="modal fade" id="editScheduleModal-{{ $item['id'] }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <form class="modal-content" method="POST"
+                        action="{{ route('creators.schedules.update', [$creator->id, $item['id']]) }}">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="year" value="{{ $year }}">
+                        <input type="hidden" name="month" value="{{ $month }}">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                スケジュールを編集
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="閉じる">
+                            </button>
+                        </div>
+
+                        <div class="modal-body">
+                            {{-- 日付 --}}
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    日付
+                                </label>
+                                <input type="date" name="date" class="form-control"
+                                    value="{{ $item['date'] ?? '' }}" required>
+                            </div>
+
+                            {{-- 種類 --}}
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    種類
+                                </label>
+                                <select name="type" class="form-select" required>
+                                    <option value="game" {{ ($item['type'] ?? '') === 'game' ? 'selected' : '' }}>
+                                        ゲーム配信
+                                    </option>
+                                    <option value="live" {{ ($item['type'] ?? '') === 'live' ? 'selected' : '' }}>
+                                        LIVE
+                                    </option>
+                                    <option value="radio" {{ ($item['type'] ?? '') === 'radio' ? 'selected' : '' }}>
+                                        ラジオ
+                                    </option>
+                                    <option value="event" {{ ($item['type'] ?? '') === 'event' ? 'selected' : '' }}>
+                                        イベント
+                                    </option>
+                                    <option value="annivers" {{ ($item['type'] ?? '') === 'annivers' ? 'selected' : '' }}>
+                                        記念日
+                                    </option>
+                                    <option value="other" {{ ($item['type'] ?? '') === 'other' ? 'selected' : '' }}>
+                                        その他
+                                    </option>
+                                </select>
+                            </div>
+
+                            {{-- タイトル --}}
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    タイトル
+                                </label>
+                                <input type="text" name="title" class="form-control"
+                                    value="{{ $item['title'] ?? '' }}" required>
+                            </div>
+
+                            {{-- 時間 --}}
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    時間
+                                </label>
+                                <input type="time" name="time" class="form-control"
+                                    value="{{ $item['time'] ?? '' }}">
+                            </div>
+
+                            {{-- 詳細 --}}
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    詳細
+                                </label>
+                                <textarea name="description" rows="3" class="form-control">{{ $item['description'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                                キャンセル
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                更新
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        @endforeach
+    @endif
 @endsection
