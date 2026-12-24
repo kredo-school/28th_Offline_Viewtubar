@@ -897,7 +897,7 @@
                                                 @if (!empty($schedule['description']))
                                                     <div class="text-break">{{ $schedule['description'] }}</div>
                                                 @else
-                                                    <p class="text-muted mb-0">詳細はありません。</p>
+                                                    <p class="text-muted mb-0">詳細はありません</p>
                                                 @endif
                                             </div>
                                         </div>
