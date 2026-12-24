@@ -733,12 +733,17 @@
                     $imagePath = !empty($rawHero)
                         ? 'storage/' . ltrim(preg_replace('#^storage/#', '', $rawHero), '/')
                         : null;
+
+                    $imageUrl = $imagePath ? asset($imagePath) : null;
+                    $accountName = is_array($creator)
+                        ? ($creator['account_name'] ?? '')
+                        : ($creator->account_name ?? '');
                 @endphp
 
                 <div class="col">
                     <article class="card creator-card h-100">
                         @if ($imageUrl)
-                            <img src="{{ $imageUrl }}" alt="{{ $creator->account_name }}"
+                            <img src="{{ $imageUrl }}" alt="{{ $accountName }}"
                                 class="card-img-top object-fit-cover" style="height: 165px;">
                         @else
                             <div class="d-grid align-items-center text-center text-white"
@@ -775,6 +780,5 @@
         </div>
     </main>
 </body>
-
 </html>
 {{-- @endsection --}}
